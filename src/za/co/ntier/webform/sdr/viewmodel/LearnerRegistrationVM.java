@@ -97,6 +97,7 @@ import za.co.ntier.api.model.X_ZZ_Program_Master_Data;
 import za.co.ntier.api.model.X_ZZ_SETA_Master;
 import za.co.ntier.report.EDPContractReport;
 import za.co.ntier.report.MDPContractReport;
+import za.co.ntier.report.TrainingForWorkplaceCoachesContractReport;
 import za.co.ntier.report.WorkplaceCoachContractReport;
 import za.co.ntier.webform.form.AttachmentUtil;
 import za.co.ntier.webform.form.MasterUtil;
@@ -341,12 +342,16 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	public static final String MDP_PROGRAM_MASTER_DATA_UU = "d01cfbff-fd46-4626-823e-3c77ec401ec4";
 	public static final String WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "1523fb8e-fc86-49b1-91de-0548b236d870";
 	public static final String EDP_PROGRAM_MASTER_DATA_UU = "9b11130d-5c4e-40e5-a7b4-d48ae146d17b";
+	public static final String TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "73228d96-0ec0-4d54-8012-18d890401bb0";
 
 	public boolean isWorkplaceCoachProgramme() {
 		return isWorkplaceCoachProgramme(selectedDGProgramme);
 	}
 
 	public boolean isWorkplaceCoachProgramme(X_ZZ_Program_Master_Data prog) {
+		if (isTrainingForWorkplaceCoachesProgramme(prog != null ? prog : selectedDGProgramme)) {
+			return false;
+		}
 		if (prog != null) {
 			if (WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(prog.getZZ_Program_Master_Data_UU())) {
 				return true;
@@ -396,6 +401,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 	public boolean isEDPProgramme(X_ZZ_Program_Master_Data prog) {
 		return prog != null && EDP_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(prog.getZZ_Program_Master_Data_UU());
+	}
+
+	public boolean isTrainingForWorkplaceCoachesProgramme() {
+		return isTrainingForWorkplaceCoachesProgramme(selectedDGProgramme);
+	}
+
+	public boolean isTrainingForWorkplaceCoachesProgramme(X_ZZ_Program_Master_Data prog) {
+		return prog != null && TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(prog.getZZ_Program_Master_Data_UU());
 	}
 
 	@Command
@@ -3452,7 +3465,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	{
 		if (prog == null)
 			return false;
-		if (isMDPProgramme(prog) || isWorkplaceCoachProgramme(prog) || isEDPProgramme(prog))
+		if (isMDPProgramme(prog) || isWorkplaceCoachProgramme(prog) || isEDPProgramme(prog) || isTrainingForWorkplaceCoachesProgramme(prog))
 			return false;
 		if (prog.get_ColumnIndex(X_ZZ_Program_Master_Data.COLUMNNAME_ZZ_IsInstitution) >= 0)
 			return prog.isZZ_IsInstitution();
@@ -5376,6 +5389,13 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	@Command
 	public boolean downloadLearnerAgreement() {
 		try {
+			if (isTrainingForWorkplaceCoachesProgramme()) {
+				Map<String, Object> data = getWorkplaceCoachContractData();
+				return savePdfDownload(TrainingForWorkplaceCoachesContractReport.render(data),
+						TrainingForWorkplaceCoachesContractReport.getContractFileName(data),
+						"Could not generate Training for Workplace Coaches Contract.");
+			}
+
 			if (isWorkplaceCoachProgramme()) {
 				Map<String, Object> data = getWorkplaceCoachContractData();
 				return savePdfDownload(WorkplaceCoachContractReport.render(data),
@@ -5710,7 +5730,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			instId = draftRegistration.get_ValueAsInt(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID);
 		}
 
-		boolean isInst = !isMDPProgramme() && !isWorkplaceCoachProgramme() && !isEDPProgramme() && isInstitutionProgram(selectedDGProgramme);
+		boolean isInst = !isMDPProgramme() && !isWorkplaceCoachProgramme() && !isEDPProgramme()
+				&& !isTrainingForWorkplaceCoachesProgramme() && isInstitutionProgram(selectedDGProgramme);
 		if (isInst || (empId <= 0 && instId > 0)) {
 			String instName = "";
 			Object instObj = regValues.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID);
