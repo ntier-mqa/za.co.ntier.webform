@@ -2407,7 +2407,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		populateRegistrationDefaults();
 
-		String tabTitle = "Registration";
+		String tabTitle = "Intervention";
 
 		if (registrationTabPanel == null) {
 			registrationTabPanel = new NavTabPanel(mainTab);
