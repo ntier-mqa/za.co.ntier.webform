@@ -95,6 +95,7 @@ import za.co.ntier.api.model.X_ZZ_ParentDetails;
 import za.co.ntier.api.model.X_ZZ_PostSchoolEducation_Details;
 import za.co.ntier.api.model.X_ZZ_Program_Master_Data;
 import za.co.ntier.api.model.X_ZZ_SETA_Master;
+import za.co.ntier.report.EDPContractReport;
 import za.co.ntier.report.MDPContractReport;
 import za.co.ntier.report.WorkplaceCoachContractReport;
 import za.co.ntier.webform.form.AttachmentUtil;
@@ -339,6 +340,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 	public static final String MDP_PROGRAM_MASTER_DATA_UU = "d01cfbff-fd46-4626-823e-3c77ec401ec4";
 	public static final String WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "1523fb8e-fc86-49b1-91de-0548b236d870";
+	public static final String EDP_PROGRAM_MASTER_DATA_UU = "9b11130d-5c4e-40e5-a7b4-d48ae146d17b";
 
 	public boolean isWorkplaceCoachProgramme() {
 		return isWorkplaceCoachProgramme(selectedDGProgramme);
@@ -386,6 +388,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			return true;
 		}
 		return false;
+	}
+
+	public boolean isEDPProgramme() {
+		return isEDPProgramme(selectedDGProgramme);
+	}
+
+	public boolean isEDPProgramme(X_ZZ_Program_Master_Data prog) {
+		return prog != null && EDP_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(prog.getZZ_Program_Master_Data_UU());
 	}
 
 	@Command
@@ -3442,7 +3452,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	{
 		if (prog == null)
 			return false;
-		if (isMDPProgramme(prog) || isWorkplaceCoachProgramme(prog))
+		if (isMDPProgramme(prog) || isWorkplaceCoachProgramme(prog) || isEDPProgramme(prog))
 			return false;
 		if (prog.get_ColumnIndex(X_ZZ_Program_Master_Data.COLUMNNAME_ZZ_IsInstitution) >= 0)
 			return prog.isZZ_IsInstitution();
@@ -5368,24 +5378,23 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		try {
 			if (isWorkplaceCoachProgramme()) {
 				Map<String, Object> data = getWorkplaceCoachContractData();
-				byte[] pdfBytes = WorkplaceCoachContractReport.render(data);
-				if (pdfBytes != null && pdfBytes.length > 0) {
-					Filedownload.save(pdfBytes, "application/pdf", WorkplaceCoachContractReport.getContractFileName(data));
-					return true;
-				}
-				MasterUtil.showInfoDialog("Could not generate Workplace Coach Contract.", null);
-				return false;
+				return savePdfDownload(WorkplaceCoachContractReport.render(data),
+						WorkplaceCoachContractReport.getContractFileName(data),
+						"Could not generate Workplace Coach Contract.");
 			}
 
 			if (isMDPProgramme()) {
 				Map<String, Object> data = getMDPContractData();
-				byte[] pdfBytes = MDPContractReport.render(data);
-				if (pdfBytes != null && pdfBytes.length > 0) {
-					Filedownload.save(pdfBytes, "application/pdf", MDPContractReport.getContractFileName(data));
-					return true;
-				}
-				MasterUtil.showInfoDialog("Could not generate MDP Contract.", null);
-				return false;
+				return savePdfDownload(MDPContractReport.render(data),
+						MDPContractReport.getContractFileName(data),
+						"Could not generate MDP Contract.");
+			}
+
+			if (isEDPProgramme()) {
+				Map<String, Object> data = getMDPContractData();
+				return savePdfDownload(EDPContractReport.render(data),
+						EDPContractReport.getContractFileName(data),
+						"Could not generate EDP Contract.");
 			}
 
 			Map<String, String> agreementData = getLearnerAgreementData();
@@ -5633,6 +5642,15 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		return true;
 	}
 
+	private boolean savePdfDownload(byte[] pdfBytes, String fileName, String errorMessage) {
+		if (pdfBytes != null && pdfBytes.length > 0) {
+			Filedownload.save(pdfBytes, "application/pdf", fileName);
+			return true;
+		}
+		MasterUtil.showInfoDialog(errorMessage, null);
+		return false;
+	}
+
 	private Map<String, Object> getMDPContractData() {
 		if (tmRegistration == null || tmRegistration.getRow() == null) {
 			throw new AdempiereException("Please complete the registration details before generating the agreement.");
@@ -5692,7 +5710,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			instId = draftRegistration.get_ValueAsInt(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID);
 		}
 
-		boolean isInst = !isMDPProgramme() && !isWorkplaceCoachProgramme() && isInstitutionProgram(selectedDGProgramme);
+		boolean isInst = !isMDPProgramme() && !isWorkplaceCoachProgramme() && !isEDPProgramme() && isInstitutionProgram(selectedDGProgramme);
 		if (isInst || (empId <= 0 && instId > 0)) {
 			String instName = "";
 			Object instObj = regValues.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID);
@@ -5774,9 +5792,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		data.put("CompletionDate", endDate);
 		data.put("ExpectedEndDate", endDate);
 
-		// Financial Year (MDP always uses program definition; others use registration Financial Year, then program definition)
+		// Financial Year (MDP/EDP always use program definition; others use registration Financial Year, then program definition)
 		String finYear = "";
-		if (!isMDPProgramme()) {
+		if (!isMDPProgramme() && !isEDPProgramme()) {
 			int fyId = getIntFromMap(regValues, I_ZZLearnerDGProgramme.COLUMNNAME_ZZFinancialYear_ID);
 			if (fyId > 0) {
 				MYear y = new MYear(Env.getCtx(), fyId, null);
