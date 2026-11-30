@@ -1,0 +1,892 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TrainingForWorkplaceCoachesContract" pageWidth="595" pageHeight="842" columnWidth="487" leftMargin="54" rightMargin="54" topMargin="40" bottomMargin="10" uuid="d4e5f6a7-0000-0000-0000-000000000001">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+	<style name="Default" isDefault="true" fontName="Arial" fontSize="11">
+		<paragraph lineSpacing="Proportional" lineSpacingSize="1.15"/>
+	</style>
+	<parameter name="ContractData" class="java.util.Map">
+		<defaultValueExpression><![CDATA[new java.util.HashMap()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CoachName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EmployeeName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LearnerName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IDNumber" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CompanyName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SDLNumber" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="FinancialYear" class="java.lang.String">
+		<defaultValueExpression><![CDATA["2026 - 2027"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CoachPhysicalAddress" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LearnerPhysicalAddress" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CoachEmail" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LearnerEmail" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CoachAttention" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LearnerAttention" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EmployerPhysicalAddress" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EmployerEmail" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EmployerAttention" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DocNumber" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Revision" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ApprovedBy" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DocDate" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="HeaderImage" class="java.lang.Object"/>
+	<parameter name="FooterImage" class="java.lang.Object"/>
+	<background>
+		<band height="792" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Center" onErrorType="Blank">
+				<reportElement x="-54" y="546" width="595" height="246" uuid="d4e5f6a7-0010-0001-0001-000000000001"/>
+				<imageExpression><![CDATA[$P{FooterImage} != null ? $P{FooterImage} : ($P{REPORT_CLASS_LOADER} != null && $P{REPORT_CLASS_LOADER}.getResourceAsStream("/za/co/ntier/report/jrxmls/MQA-Footer.png") != null ? $P{REPORT_CLASS_LOADER}.getResourceAsStream("/za/co/ntier/report/jrxmls/MQA-Footer.png") : this.getClass().getResourceAsStream("/za/co/ntier/report/jrxmls/MQA-Footer.png"))]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<detail>
+		<!-- COVER PAGE -->
+		<band height="702" splitType="Stretch">
+			<image scaleImage="FillFrame" onErrorType="Blank">
+				<reportElement x="0" y="0" width="487" height="72" uuid="d4e5f6a7-0001-0001-0001-000000000002"/>
+				<imageExpression><![CDATA[$P{HeaderImage} != null ? $P{HeaderImage} : ($P{REPORT_CLASS_LOADER} != null && $P{REPORT_CLASS_LOADER}.getResourceAsStream("/za/co/ntier/report/jrxmls/MQA_Address_Logo_Header.png") != null ? $P{REPORT_CLASS_LOADER}.getResourceAsStream("/za/co/ntier/report/jrxmls/MQA_Address_Logo_Header.png") : this.getClass().getResourceAsStream("/za/co/ntier/report/jrxmls/MQA_Address_Logo_Header.png"))]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="96" width="487" height="24" uuid="d4e5f6a7-0001-0001-0001-000000000003"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TRAINING FOR WORKPLACE COACHES " + ($P{ContractData} != null && $P{ContractData}.get("FinancialYear") != null && !((String)$P{ContractData}.get("FinancialYear")).isBlank() ? (String)$P{ContractData}.get("FinancialYear") : ($P{FinancialYear} != null && !$P{FinancialYear}.isBlank() ? $P{FinancialYear} : "2026 - 2027"))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="132" width="487" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000005"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CONTRACT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="170" width="487" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000006"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Between]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="206" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000007"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[THE MINING QUALIFICATIONS AUTHORITY]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="226" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000008"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[(Hereinafter referred to as "the MQA")]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="256" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000009"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[And]]></text>
+			</staticText>
+			<!-- Coach Name -->
+			<staticText>
+				<reportElement x="0" y="294" width="142" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000010"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Name of the Coach:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true" textAdjust="ScaleFont">
+				<reportElement x="142" y="294" width="345" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000011"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("CoachName") != null ? (String)$P{ContractData}.get("CoachName") : ($P{CoachName} != null && !$P{CoachName}.isBlank() ? $P{CoachName} : ($P{ContractData} != null && $P{ContractData}.get("EmployeeName") != null ? (String)$P{ContractData}.get("EmployeeName") : ($P{ContractData} != null && $P{ContractData}.get("LearnerName") != null ? (String)$P{ContractData}.get("LearnerName") : ($P{EmployeeName} != null && !$P{EmployeeName}.isBlank() ? $P{EmployeeName} : $P{LearnerName}))))]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="142" y="313" width="345" height="1" uuid="d4e5f6a7-0001-0001-0001-000000000012"/>
+				<graphicElement><pen lineWidth="0.75"/></graphicElement>
+			</line>
+			<!-- ID Number -->
+			<staticText>
+				<reportElement x="0" y="330" width="142" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000013"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID Number:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true" textAdjust="ScaleFont">
+				<reportElement x="142" y="330" width="345" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000014"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("IDNumber") != null ? (String)$P{ContractData}.get("IDNumber") : ($P{ContractData} != null && $P{ContractData}.get("LearnerId") != null ? (String)$P{ContractData}.get("LearnerId") : $P{IDNumber})]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="142" y="349" width="345" height="1" uuid="d4e5f6a7-0001-0001-0001-000000000015"/>
+				<graphicElement><pen lineWidth="0.75"/></graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="370" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000016"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[(Hereinafter referred to as "the Coach/ second Party")]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="396" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000017"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[And]]></text>
+			</staticText>
+			<!-- Company Name -->
+			<staticText>
+				<reportElement x="0" y="432" width="142" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000018"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Name of company:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true" textAdjust="ScaleFont">
+				<reportElement x="142" y="432" width="345" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000019"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("CompanyName") != null ? (String)$P{ContractData}.get("CompanyName") : ($P{ContractData} != null && $P{ContractData}.get("EmployerName") != null ? (String)$P{ContractData}.get("EmployerName") : $P{CompanyName})]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="142" y="451" width="345" height="1" uuid="d4e5f6a7-0001-0001-0001-000000000020"/>
+				<graphicElement><pen lineWidth="0.75"/></graphicElement>
+			</line>
+			<!-- SDL Number -->
+			<staticText>
+				<reportElement x="0" y="468" width="142" height="20" uuid="d4e5f6a7-0001-0001-0001-000000000021"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SDL number:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true" textAdjust="ScaleFont">
+				<reportElement x="142" y="468" width="345" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000022"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("SDLNumber") != null ? (String)$P{ContractData}.get("SDLNumber") : ($P{ContractData} != null && $P{ContractData}.get("EmployerSdl") != null ? (String)$P{ContractData}.get("EmployerSdl") : $P{SDLNumber})]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="142" y="487" width="345" height="1" uuid="d4e5f6a7-0001-0001-0001-000000000023"/>
+				<graphicElement><pen lineWidth="0.75"/></graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="508" width="487" height="18" uuid="d4e5f6a7-0001-0001-0001-000000000024"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[(Hereinafter referred to as "the Company/ Third party")]]></text>
+			</staticText>
+			<break>
+				<reportElement x="0" y="701" width="100" height="1" uuid="d4e5f6a7-0001-0001-0001-000000000099"/>
+			</break>
+		</band>
+
+		<!-- PREAMBLE -->
+		<band height="82" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="487" height="18" uuid="d4e5f6a7-0002-0001-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[WHEREAS]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement positionType="Float" x="0" y="26" width="487" height="16" uuid="d4e5f6a7-0002-0001-0001-000000000002"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The MQA wishes to support training of workplace coaches on coaching skills and providing the coaches with tools and techniques necessary to effectively support the professional development of learners."]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="56" width="487" height="18" uuid="d4e5f6a7-0002-0001-0001-000000000003"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[NOW THEREFORE IT IS AGREED AS FOLLOWS:]]></text>
+			</staticText>
+		</band>
+
+		<!-- SECTION 1: The Employer undertakes -->
+		<band height="58" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="6" width="24" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000004"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[1.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="6" width="463" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000004"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[The Employer undertakes:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="30" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000005"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[1.1]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="30" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000005"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The Employer must select employed persons who are currently coaching learners."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000006"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[1.2]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000006"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The Employer must send the list of employed coaches to the MQA, against their allocation."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000007"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[1.3]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000007"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Ensure that the selected coaches are released to attend training scheduled by the Training Provider who is appointed by MQA to conduct this training."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000008"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[1.4]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000008"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Should the coach not be able to attend training from start to finish, employer should notify the MQA in writing."]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- SECTION 2: The Coach -->
+		<band height="60" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="10" width="24" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000009"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="10" width="463" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000009"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[The Coach]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="34" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000010"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[2.1]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="34" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000010"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["to apply himself / herself diligently and conscientiously to this programme."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000011"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[2.2]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000011"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["to observe and comply with all relevant and applicable conditions of the training."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0002-0002-0001-000000000012"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[2.3]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0002-0003-0001-000000000012"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["to ensure that they attend training and comply with all the training requirements within the specified dates designated by the Training Provider."]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- SECTION 3: The MQA's responsibility -->
+		<band height="60" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="10" width="24" height="18" uuid="d4e5f6a7-0003-0002-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[3.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="10" width="463" height="18" uuid="d4e5f6a7-0003-0003-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[The MQA's responsibility]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="34" width="30" height="18" uuid="d4e5f6a7-0003-0002-0001-000000000002"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[3.1]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="34" width="457" height="18" uuid="d4e5f6a7-0003-0003-0001-000000000002"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The MQA will appoint a training provider who will train coaches."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0003-0002-0001-000000000003"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[3.2]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0003-0003-0001-000000000003"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The MQA will pay the service provider for the training cost."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0003-0002-0001-000000000004"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[3.3]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0003-0003-0001-000000000004"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Will report all the coaches that have attended the training."]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- SECTION 4: Documentation to be submitted to MQA by the employer -->
+		<band height="60" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="10" width="24" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="10" width="463" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Documentation to be submitted to MQA by the employer]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="34" width="30" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000002"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[4.1]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="34" width="457" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000002"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Clear Certified South African I.D copy"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000003"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[4.2]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000003"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Copy of the Workplace Coaches MQA Contract signed by both the Coach and Employer"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000004"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[4.3]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000004"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Proof of Employment"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000005"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[4.4]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000005"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Enrolment form"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="0" width="30" height="18" uuid="d4e5f6a7-0004-0002-0001-000000000006"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[4.5]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="0" width="457" height="18" uuid="d4e5f6a7-0004-0003-0001-000000000006"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Copies of the Coach qualifications"]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- SECTION 5: DOMICILIUM CITANDI ET EXECUTANDI -->
+		<band height="60" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="10" width="24" height="18" uuid="d4e5f6a7-0005-0002-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[5.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="10" width="463" height="18" uuid="d4e5f6a7-0005-0003-0001-000000000001"/>
+				<textElement verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DOMICILIUM CITANDI ET EXECUTANDI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="34" width="30" height="18" uuid="d4e5f6a7-0005-0002-0001-000000000002"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[5.1]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="30" y="34" width="457" height="18" uuid="d4e5f6a7-0005-0003-0001-000000000002"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["The parties choose as their domicilia citandi et executandi (\"domicilium\") for all purposes under this Agreement, the following addresses \u2013"]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- MQA Address -->
+		<band height="94" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="4" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000005"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MQA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="28" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000006"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[Physical Address:]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="115" y="28" width="372" height="58" uuid="d4e5f6a7-0005-0001-0001-000000000007"/>
+				<textElement verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["7 Anerley Road\nParktown\nJohannesburg\nSouth Africa"]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<!-- Coach Address -->
+		<band height="106" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="4" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000008"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COACH]]></text>
+			</staticText>
+			<frame>
+				<reportElement positionType="Float" x="0" y="28" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000009"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000010"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[Physical Address:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000011"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("CoachPhysicalAddress") != null ? (String)$P{ContractData}.get("CoachPhysicalAddress") : ($P{CoachPhysicalAddress} != null && !$P{CoachPhysicalAddress}.isBlank() ? $P{CoachPhysicalAddress} : ($P{ContractData} != null && $P{ContractData}.get("LearnerPhysicalAddress") != null ? (String)$P{ContractData}.get("LearnerPhysicalAddress") : $P{LearnerPhysicalAddress}))]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement positionType="Float" x="0" y="52" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000012"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000013"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[E-mail:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000014"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("CoachEmail") != null ? (String)$P{ContractData}.get("CoachEmail") : ($P{CoachEmail} != null && !$P{CoachEmail}.isBlank() ? $P{CoachEmail} : ($P{ContractData} != null && $P{ContractData}.get("LearnerEmail") != null ? (String)$P{ContractData}.get("LearnerEmail") : $P{LearnerEmail}))]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement positionType="Float" x="0" y="76" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000015"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000016"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[Attention:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000017"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("CoachAttention") != null ? (String)$P{ContractData}.get("CoachAttention") : ($P{CoachAttention} != null && !$P{CoachAttention}.isBlank() ? $P{CoachAttention} : ($P{ContractData} != null && $P{ContractData}.get("LearnerAttention") != null ? (String)$P{ContractData}.get("LearnerAttention") : $P{LearnerAttention}))]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+
+		<!-- Company Representative Address -->
+		<band height="106" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="4" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000021"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COMPANY REPRESENTATIVE]]></text>
+			</staticText>
+			<frame>
+				<reportElement positionType="Float" x="0" y="28" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000022"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000023"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[Physical Address:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000024"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("EmployerPhysicalAddress") != null ? (String)$P{ContractData}.get("EmployerPhysicalAddress") : $P{EmployerPhysicalAddress}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement positionType="Float" x="0" y="52" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000025"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000026"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[E-mail:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000027"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("EmployerEmail") != null ? (String)$P{ContractData}.get("EmployerEmail") : $P{EmployerEmail}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement positionType="Float" x="0" y="76" width="487" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000028"/>
+				<staticText>
+					<reportElement x="0" y="0" width="115" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000029"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<text><![CDATA[Attention:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true" textAdjust="StretchHeight">
+					<reportElement x="115" y="0" width="372" height="18" uuid="d4e5f6a7-0005-0001-0001-000000000030"/>
+					<textElement verticalAlignment="Top">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("EmployerAttention") != null ? (String)$P{ContractData}.get("EmployerAttention") : $P{EmployerAttention}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+
+		<!-- SIGNATURES -->
+		<band height="190" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="14" width="487" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000001"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SIGNATURES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="42" width="487" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000008"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COMPANY SIGNATURE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="74" width="487" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000009"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[Signed at ...................................... on this ............................ day of .................... 20.......]]></text>
+			</staticText>
+			<line>
+				<reportElement x="260" y="136" width="227" height="1" uuid="d4e5f6a7-0008-0001-0001-000000000010"/>
+				<graphicElement><pen lineWidth="1.0"/></graphicElement>
+			</line>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="260" y="142" width="227" height="32" uuid="d4e5f6a7-0008-0001-0001-000000000011"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["For and on behalf of the HOST COMPANY, duly authorized thereto"]]></textFieldExpression>
+			</textField>
+		</band>
+
+		<band height="165" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="12" width="487" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000002"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[COACH SIGNATURE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="44" width="487" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000003"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[Signed at ...................................... on this ............................ day of .................... 20.......]]></text>
+			</staticText>
+			<line>
+				<reportElement x="260" y="108" width="227" height="1" uuid="d4e5f6a7-0008-0001-0001-000000000004"/>
+				<graphicElement><pen lineWidth="1.0"/></graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="260" y="114" width="227" height="18" uuid="d4e5f6a7-0008-0001-0001-000000000005"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[The Coach]]></text>
+			</staticText>
+		</band>
+
+		<band height="190" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="12" width="487" height="18" uuid="d4e5f6a7-0009-0001-0001-000000000001"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MQA SIGNATURES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="44" width="487" height="18" uuid="d4e5f6a7-0009-0001-0001-000000000002"/>
+				<textElement verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<text><![CDATA[Signed at ...................................... on this ............................ day of .................... 20.......]]></text>
+			</staticText>
+			<line>
+				<reportElement x="260" y="108" width="227" height="1" uuid="d4e5f6a7-0009-0001-0001-000000000003"/>
+				<graphicElement><pen lineWidth="1.0"/></graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="260" y="114" width="227" height="18" uuid="d4e5f6a7-0009-0001-0001-000000000009"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Chief Executive Officer]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="260" y="134" width="227" height="32" uuid="d4e5f6a7-0009-0001-0001-000000000010"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["For and on behalf of the MQA\nduly authorized thereto"]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="90" splitType="Stretch">
+			<frame>
+				<reportElement x="0" y="40" width="487" height="28" uuid="d4e5f6a7-0010-0001-0001-000000000002">
+					<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+				</reportElement>
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="0" width="155" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000011"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{ContractData} != null && $P{ContractData}.get("DocNumber") != null ? (String)$P{ContractData}.get("DocNumber") : $P{DocNumber}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="160" y="0" width="85" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000012"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($P{ContractData} != null && $P{ContractData}.get("Revision") != null && !((String)$P{ContractData}.get("Revision")).isBlank()) ? "Revision: " + $P{ContractData}.get("Revision") : ($P{Revision} != null && !$P{Revision}.isBlank() ? "Revision: " + $P{Revision} : "")]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="260" y="0" width="105" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000013"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($P{ContractData} != null && $P{ContractData}.get("ApprovedBy") != null && !((String)$P{ContractData}.get("ApprovedBy")).isBlank()) ? "Approved: " + $P{ContractData}.get("ApprovedBy") : ($P{ApprovedBy} != null && !$P{ApprovedBy}.isBlank() ? "Approved: " + $P{ApprovedBy} : "")]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="370" y="0" width="117" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000014"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($P{ContractData} != null && $P{ContractData}.get("DocDate") != null && !((String)$P{ContractData}.get("DocDate")).isBlank()) ? "Date: " + $P{ContractData}.get("DocDate") : ($P{DocDate} != null && !$P{DocDate}.isBlank() ? "Date: " + $P{DocDate} : "")]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="370" y="14" width="104" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000015"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle" markup="html">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Page <b>" + $V{PAGE_NUMBER} + "</b> of&nbsp;"]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Report">
+					<reportElement x="474" y="14" width="13" height="14" forecolor="#2C3580" uuid="d4e5f6a7-0010-0001-0001-000000000016"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="html">
+						<font fontName="Arial" size="9" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["<b>" + $V{PAGE_NUMBER} + "</b>"]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</pageFooter>
+</jasperReport>

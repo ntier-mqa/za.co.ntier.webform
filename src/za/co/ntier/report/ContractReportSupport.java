@@ -317,10 +317,13 @@ final class ContractReportSupport
 
 	static String getContractFileName(String prefix, Map<String, Object> data)
 	{
-		String employeeName = data != null ? safeText(data.get("EmployeeName")) : "";
-		if (!employeeName.isBlank())
+		String partyName = data != null ? firstNonEmpty(
+				safeText(data.get("EmployeeName")),
+				safeText(data.get("CoachName")),
+				safeText(data.get("LearnerName"))) : "";
+		if (!partyName.isBlank())
 		{
-			String sanitized = employeeName.trim().replaceAll("\\s+", "_").replaceAll("[^a-zA-Z0-9_]+", "");
+			String sanitized = partyName.trim().replaceAll("\\s+", "_").replaceAll("[^a-zA-Z0-9_]+", "");
 			if (!sanitized.isBlank())
 			{
 				return prefix + "_" + sanitized + ".pdf";
