@@ -2,27 +2,33 @@ package za.co.ntier.webform.sdr.viewmodel;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import org.adempiere.util.ProcessUtil;
+import org.compiere.model.I_AD_Column;
 import org.compiere.model.I_AD_Process;
+import org.compiere.model.MColumn;
 import org.compiere.model.MPInstance;
 import org.compiere.model.MProcess;
 import org.compiere.model.MRole;
-import org.compiere.model.MTable;
-import org.compiere.model.Query;
-import org.compiere.model.X_AD_Process;
+import org.compiere.model.MUser;
 import org.compiere.process.ProcessInfo;
 import org.compiere.process.ProcessInfoParameter;
+import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.compiere.util.KeyNamePair;
-import org.compiere.util.NamePair;
 import org.compiere.util.Trx;
+import org.compiere.util.Util;
 import org.compiere.util.ValueNamePair;
 import org.zkoss.bind.annotation.BindingParam;
 import org.zkoss.bind.annotation.Command;
@@ -39,50 +45,129 @@ import org.zkoss.zul.Filedownload;
 import org.zkoss.zul.ListModelList;
 import org.zkoss.zul.event.PagingEvent;
 
-import za.co.ntier.api.model.X_ZZLearner_v;
+import za.co.ntier.api.model.I_ZZLearner;
+import za.co.ntier.api.model.I_ZZLearnerDGProgramme;
+import za.co.ntier.api.model.I_ZZLearner_v;
+import za.co.ntier.api.model.I_ZZPerson;
+import za.co.ntier.api.model.I_ZZ_AlternateIDType;
+import za.co.ntier.api.model.I_ZZ_Institution;
+import za.co.ntier.api.model.I_ZZ_Program_Master_Data;
 import za.co.ntier.webform.form.MasterUtil;
 import za.co.ntier.webform.form.MenuContextInfo;
 import za.co.ntier.webform.form.WebForm;
 
 public class DashboardLearnerVM {
-	private MenuContextInfo menuContextInfo;
-	private ListModelList<X_ZZLearner_v> learners = new ListModelList<X_ZZLearner_v>();
-	
-	public static final String learnerAssessmentFormUU = "c941f349-102f-47fe-9e2e-a7be864830b1";
+	private static final CLogger log = CLogger.getCLogger(DashboardLearnerVM.class);
+
+	private static final String VIEW_LEARNER_INFO = "ZZ_LearnerInfo_V";
+	private static final String COL_LEARNER_INFO_V_ID = "ZZ_LearnerInfo_V_ID";
+	private static final String COL_ZZ_EMPLOYER_NAME = "zz_employer_name";
 
 	private static final String ROLE_SDP_ADMIN_UU = "b61dca59-07ad-46d6-8cf0-183588b3b9f2";
 	private static final String ROLE_AGENT_ADMIN_UU = "5ece75f4-3d6f-4670-9d8f-c2cf864f834a";
-	private static final Set<String> ALLOWED_PRINT_ROLE_UUS = Set.of(ROLE_SDP_ADMIN_UU, ROLE_AGENT_ADMIN_UU);
+	private static final String ROLE_AGENT_DG_APPLICATION_UU = "6f73cc43-f497-4a1e-be09-dfe9c8cfaad5";
 	private static final String PRINT_LETTER_PROCESS_VALUE = "PrintLearnerRegistrationLetter";
 	private static final String PRINT_LETTER_PROCESS_CLASS = "za.co.ntier.learner.process.PrintLearnerRegistrationLetter";
-	private static final String PARAM_LEARNER_IDS = "ZZLearner_IDs";
+	private static final String PARAM_REGISTRATION_IDS = "ZZLearnerDGProgramme_IDs";
 
-	private final Set<Integer> selectedLearnerIds = new LinkedHashSet<>();
+	private MenuContextInfo menuContextInfo;
+	private ListModelList<DashboardLearnerRow> learners = new ListModelList<>();
+	private final Set<Integer> selectedRegistrationIds = new LinkedHashSet<>();
+	private final Map<String, String> docStatusNames = new HashMap<>();
+
+	private boolean isSdpAdmin;
+	private boolean isAgentUser;
 	private boolean canPrintRegistrationLetter;
-	
+	private int userBpId;
+
 	private String searchFirstName;
 	private String searchSurname;
 	private String searchIdNumber;
-	
+
 	private int activePage = 0;
 	private int pageSize = 20;
 	private int totalSize = 0;
-	
+
+	public static class DashboardLearnerRow {
+		private final int registrationId;
+		private final String firstName;
+		private final String surname;
+		private final String idType;
+		private final String idNumber;
+		private final String programme;
+		private final String status;
+		private final String employer;
+
+		public DashboardLearnerRow(int registrationId, String firstName, String surname,
+				String idType, String idNumber, String programme, String status, String employer) {
+			this.registrationId = registrationId;
+			this.firstName = firstName;
+			this.surname = surname;
+			this.idType = idType;
+			this.idNumber = idNumber;
+			this.programme = programme;
+			this.status = status;
+			this.employer = employer;
+		}
+
+		public int getRegistrationId() {
+			return registrationId;
+		}
+
+		public String getFirstName() {
+			return firstName;
+		}
+
+		public String getSurname() {
+			return surname;
+		}
+
+		public String getIdType() {
+			return idType;
+		}
+
+		public String getIdNumber() {
+			return idNumber;
+		}
+
+		public String getProgramme() {
+			return programme;
+		}
+
+		public String getStatus() {
+			return status;
+		}
+
+		public String getEmployer() {
+			return employer;
+		}
+	}
+
 	@Init
-	public void init(@ExecutionArgParam(WebForm.menuContextInfoKey) MenuContextInfo menuContextInfo){
+	public void init(@ExecutionArgParam(WebForm.menuContextInfoKey) MenuContextInfo menuContextInfo) {
 		this.setMenuContextInfo(menuContextInfo);
 		MRole currentRole = MRole.get(Env.getCtx(), Env.getAD_Role_ID(Env.getCtx()));
 		String roleUU = currentRole != null ? currentRole.getAD_Role_UU() : null;
-		this.canPrintRegistrationLetter = roleUU != null && ALLOWED_PRINT_ROLE_UUS.contains(roleUU);
+		this.isSdpAdmin = ROLE_SDP_ADMIN_UU.equals(roleUU);
+		this.isAgentUser = ROLE_AGENT_ADMIN_UU.equals(roleUU) || ROLE_AGENT_DG_APPLICATION_UU.equals(roleUU);
+		this.canPrintRegistrationLetter = this.isSdpAdmin || ROLE_AGENT_ADMIN_UU.equals(roleUU);
+
+		int loginUserId = Env.getAD_User_ID(Env.getCtx());
+		MUser loginUser = loginUserId > 0 ? MUser.get(Env.getCtx(), loginUserId) : null;
+		this.userBpId = loginUser != null ? loginUser.getC_BPartner_ID() : 0;
+
+		for (ValueNamePair pair : MasterUtil.getRefList(MasterUtil.ZZDocStatus)) {
+			docStatusNames.put(pair.getValue(), pair.getName());
+		}
 		initList();
 	}
-	
+
 	@Command
 	@NotifyChange({"learners", "totalSize", "activePage", "allPageSelected"})
 	public void cmdRefreshList() {
 		initList();
 	}
-	
+
 	@Command
 	@NotifyChange({"learners", "totalSize", "activePage", "searchFirstName", "searchSurname", "searchIdNumber", "allPageSelected"})
 	public void cmdClearSearch() {
@@ -91,7 +176,7 @@ public class DashboardLearnerVM {
 		searchIdNumber = null;
 		initList();
 	}
-	
+
 	@Command
 	@NotifyChange({"learners", "allPageSelected"})
 	public void cmdPaging(@ContextParam(ContextType.TRIGGER_EVENT) PagingEvent event) {
@@ -101,15 +186,10 @@ public class DashboardLearnerVM {
 
 	@Command
 	@NotifyChange({"allPageSelected", "selectedCount", "printButtonLabel"})
-	public void cmdToggleSelectLearner(@BindingParam("row") X_ZZLearner_v row,
+	public void cmdToggleSelectLearner(@BindingParam("row") DashboardLearnerRow row,
 			@BindingParam("checked") boolean checked) {
-		if (!canPrintRegistrationLetter || row == null || row.getZZLearner_ID() <= 0) {
-			return;
-		}
-		if (checked) {
-			selectedLearnerIds.add(row.getZZLearner_ID());
-		} else {
-			selectedLearnerIds.remove(row.getZZLearner_ID());
+		if (canPrintRegistrationLetter && row != null) {
+			setRegistrationSelected(row.getRegistrationId(), checked);
 		}
 	}
 
@@ -119,21 +199,28 @@ public class DashboardLearnerVM {
 		if (!canPrintRegistrationLetter) {
 			return;
 		}
-		for (X_ZZLearner_v row : learners) {
-			if (row != null && row.getZZLearner_ID() > 0) {
-				if (checked) {
-					selectedLearnerIds.add(row.getZZLearner_ID());
-				} else {
-					selectedLearnerIds.remove(row.getZZLearner_ID());
-				}
+		for (DashboardLearnerRow row : learners) {
+			if (row != null) {
+				setRegistrationSelected(row.getRegistrationId(), checked);
 			}
+		}
+	}
+
+	private void setRegistrationSelected(int registrationId, boolean selected) {
+		if (registrationId <= 0) {
+			return;
+		}
+		if (selected) {
+			selectedRegistrationIds.add(registrationId);
+		} else {
+			selectedRegistrationIds.remove(registrationId);
 		}
 	}
 
 	@Command
 	@NotifyChange({"learners", "allPageSelected", "selectedCount", "printButtonLabel"})
 	public void cmdClearSelection() {
-		selectedLearnerIds.clear();
+		selectedRegistrationIds.clear();
 	}
 
 	@Command
@@ -141,12 +228,12 @@ public class DashboardLearnerVM {
 		if (!canPrintRegistrationLetter) {
 			return;
 		}
-		if (selectedLearnerIds.isEmpty()) {
+		if (selectedRegistrationIds.isEmpty()) {
 			showLetterMessage("Please select at least one learner to print the Registration Letter.");
 			return;
 		}
 
-		String joinedIds = selectedLearnerIds.stream()
+		String joinedIds = selectedRegistrationIds.stream()
 				.map(String::valueOf)
 				.collect(Collectors.joining(","));
 
@@ -170,11 +257,11 @@ public class DashboardLearnerVM {
 		}
 	}
 
-	private static ProcessInfo createPrintProcessInfo(String learnerIdsCsv) {
+	private static ProcessInfo createPrintProcessInfo(String registrationIdsCsv) {
 		int processId = DB.getSQLValue(null,
-				"SELECT " + X_AD_Process.COLUMNNAME_AD_Process_ID
-				+ " FROM " + X_AD_Process.Table_Name
-				+ " WHERE " + X_AD_Process.COLUMNNAME_Value + " = ? AND "
+				"SELECT " + I_AD_Process.COLUMNNAME_AD_Process_ID
+				+ " FROM " + I_AD_Process.Table_Name
+				+ " WHERE " + I_AD_Process.COLUMNNAME_Value + " = ? AND "
 				+ I_AD_Process.COLUMNNAME_IsActive + " = 'Y'",
 				PRINT_LETTER_PROCESS_VALUE);
 
@@ -194,7 +281,7 @@ public class DashboardLearnerVM {
 		pi.setAD_User_ID(Env.getAD_User_ID(Env.getCtx()));
 		pi.setAD_Client_ID(Env.getAD_Client_ID(Env.getCtx()));
 		pi.setParameter(new ProcessInfoParameter[] {
-				new ProcessInfoParameter(PARAM_LEARNER_IDS, learnerIdsCsv, null, null, null)
+				new ProcessInfoParameter(PARAM_REGISTRATION_IDS, registrationIdsCsv, null, null, null)
 		});
 		return pi;
 	}
@@ -245,8 +332,140 @@ public class DashboardLearnerVM {
 		Clients.evalJavaScript(js.toString());
 	}
 
-	public boolean isLearnerSelected(X_ZZLearner_v row) {
-		return row != null && row.getZZLearner_ID() > 0 && selectedLearnerIds.contains(row.getZZLearner_ID());
+	private void initList() {
+		activePage = 0;
+		List<Object> params = new ArrayList<>();
+		String whereClause = buildWhereClause(params);
+		String countSql = "SELECT COUNT(*) FROM " + VIEW_LEARNER_INFO + " v WHERE " + whereClause;
+		try {
+			totalSize = DB.getSQLValueEx(null, countSql, params.toArray());
+			if (totalSize < 0) {
+				totalSize = 0;
+			}
+		} catch (Exception e) {
+			log.log(Level.WARNING, "Failed to count learner dashboard records", e);
+			totalSize = 0;
+		}
+		fetchPage();
+	}
+
+	private void fetchPage() {
+		List<Object> params = new ArrayList<>();
+		String whereClause = buildWhereClause(params);
+		String baseSql = "SELECT v." + COL_LEARNER_INFO_V_ID
+				+ ", v." + I_ZZLearner_v.COLUMNNAME_ZZFirstName
+				+ ", v." + I_ZZLearner_v.COLUMNNAME_Surname
+				+ ", COALESCE(NULLIF(TRIM(ait." + I_ZZ_AlternateIDType.COLUMNNAME_Name + "), ''), 'National ID/Passport') AS id_type_name"
+				+ ", COALESCE(NULLIF(TRIM(v." + I_ZZLearner_v.COLUMNNAME_ZZOtherIDNo + "), ''), v." + I_ZZLearner_v.COLUMNNAME_ZZ_ID_Passport_No + ") AS id_number"
+				+ ", COALESCE(NULLIF(TRIM(pmd." + I_ZZ_Program_Master_Data.COLUMNNAME_Title + "), ''), NULLIF(TRIM(pmd." + I_ZZ_Program_Master_Data.COLUMNNAME_Name + "), ''), NULLIF(TRIM(v." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramTitle + "), ''), v." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramType + ") AS programme_name"
+				+ ", v." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_DocStatus
+				+ ", COALESCE(NULLIF(TRIM(v." + COL_ZZ_EMPLOYER_NAME + "), ''), inst." + I_ZZ_Institution.COLUMNNAME_Name + ") AS employer_name"
+				+ " FROM " + VIEW_LEARNER_INFO + " v"
+				+ " LEFT JOIN " + I_ZZLearner.Table_Name + " lrn ON lrn." + I_ZZLearner.COLUMNNAME_ZZLearner_ID + " = v." + I_ZZLearner_v.COLUMNNAME_ZZLearner_ID
+				+ " LEFT JOIN " + I_ZZPerson.Table_Name + " per ON per." + I_ZZPerson.COLUMNNAME_ZZPerson_ID + " = lrn." + I_ZZLearner.COLUMNNAME_ZZPerson_ID
+				+ " LEFT JOIN " + I_ZZ_AlternateIDType.Table_Name + " ait ON ait." + I_ZZ_AlternateIDType.COLUMNNAME_ZZ_AlternateIDType_ID + " = per." + I_ZZPerson.COLUMNNAME_ZZ_AlternateIDType_ID
+				+ " LEFT JOIN " + I_ZZLearnerDGProgramme.Table_Name + " dgp ON dgp." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID + " = v." + COL_LEARNER_INFO_V_ID
+				+ " LEFT JOIN " + I_ZZ_Program_Master_Data.Table_Name + " pmd ON pmd." + I_ZZ_Program_Master_Data.COLUMNNAME_ZZ_Program_Master_Data_ID
+				+ " = COALESCE(NULLIF(v." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_DGProgram_ID + ", 0), dgp." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Program_Master_Data_ID + ")"
+				+ " LEFT JOIN " + I_ZZ_Institution.Table_Name + " inst ON inst." + I_ZZ_Institution.COLUMNNAME_ZZ_Institution_ID + " = v." + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID
+				+ " WHERE " + whereClause
+				+ " ORDER BY v." + I_ZZLearnerDGProgramme.COLUMNNAME_Created + " DESC, v." + COL_LEARNER_INFO_V_ID + " DESC";
+
+		int startRow = activePage * pageSize + 1;
+		int endRow = startRow + pageSize - 1;
+		String pagedSql = DB.getDatabase().addPagingSQL(baseSql, startRow, endRow);
+
+		List<DashboardLearnerRow> rows = new ArrayList<>();
+		try (PreparedStatement pstmt = DB.prepareStatement(pagedSql, null)) {
+			DB.setParameters(pstmt, params);
+			try (ResultSet rs = pstmt.executeQuery()) {
+				while (rs.next()) {
+					int regId = rs.getInt(1);
+					String firstName = textOrEmpty(rs.getString(2));
+					String surname = textOrEmpty(rs.getString(3));
+					String idType = textOrEmpty(rs.getString(4));
+					String idNumber = textOrEmpty(rs.getString(5));
+					String programme = textOrEmpty(rs.getString(6));
+					String status = resolveStatusName(rs.getString(7));
+					String employer = textOrEmpty(rs.getString(8));
+					rows.add(new DashboardLearnerRow(regId, firstName, surname, idType, idNumber, programme, status, employer));
+				}
+			}
+		} catch (SQLException e) {
+			log.log(Level.WARNING, "Failed to load learner dashboard rows", e);
+		}
+
+		learners.clear();
+		learners.addAll(rows);
+	}
+
+	private String buildWhereClause(List<Object> params) {
+		StringBuilder whereClause = new StringBuilder("v.")
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_IsActive).append("='Y'")
+				.append(" AND v.").append(I_ZZLearnerDGProgramme.COLUMNNAME_AD_Client_ID).append("=?");
+		params.add(Env.getAD_Client_ID(Env.getCtx()));
+
+		if (isSdpAdmin) {
+			if (userBpId <= 0) {
+				whereClause.append(" AND 1=0");
+			} else {
+				whereClause.append(" AND v.").append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID).append("=?");
+				params.add(userBpId);
+			}
+		} else if (isAgentUser) {
+			if (userBpId <= 0) {
+				whereClause.append(" AND 1=0");
+			} else {
+				whereClause.append(" AND v.").append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_ID).append("=?");
+				params.add(userBpId);
+			}
+		}
+
+		if (searchFirstName != null && !searchFirstName.trim().isEmpty()) {
+			whereClause.append(" AND UPPER(v.").append(I_ZZLearner_v.COLUMNNAME_ZZFirstName).append(") LIKE UPPER(?)");
+			params.add("%" + searchFirstName.trim() + "%");
+		}
+
+		if (searchSurname != null && !searchSurname.trim().isEmpty()) {
+			whereClause.append(" AND UPPER(v.").append(I_ZZLearner_v.COLUMNNAME_Surname).append(") LIKE UPPER(?)");
+			params.add("%" + searchSurname.trim() + "%");
+		}
+
+		if (searchIdNumber != null && !searchIdNumber.trim().isEmpty()) {
+			String pattern = "%" + searchIdNumber.trim() + "%";
+			whereClause.append(" AND (UPPER(v.").append(I_ZZLearner_v.COLUMNNAME_ZZ_ID_Passport_No).append(") LIKE UPPER(?)")
+					.append(" OR UPPER(v.").append(I_ZZLearner_v.COLUMNNAME_ZZOtherIDNo).append(") LIKE UPPER(?))");
+			params.add(pattern);
+			params.add(pattern);
+		}
+
+		return whereClause.toString();
+	}
+
+	private String resolveStatusName(String statusCode) {
+		if (Util.isEmpty(statusCode, true)) {
+			return "";
+		}
+		return docStatusNames.getOrDefault(statusCode, statusCode);
+	}
+
+	private static String textOrEmpty(String value) {
+		return value != null ? value : "";
+	}
+
+	private static String getTranslatedColumnTitle(String tableName, String columnName, String fallback) {
+		MColumn col = MColumn.get(Env.getCtx(), tableName, columnName);
+		if (col != null) {
+			String translated = col.get_Translation(I_AD_Column.COLUMNNAME_Name);
+			if (!Util.isEmpty(translated, true)) {
+				return translated;
+			}
+		}
+		return fallback;
+	}
+
+	public boolean isLearnerSelected(DashboardLearnerRow row) {
+		return row != null && row.getRegistrationId() > 0 && selectedRegistrationIds.contains(row.getRegistrationId());
 	}
 
 	public boolean isAllPageSelected() {
@@ -254,10 +473,10 @@ public class DashboardLearnerVM {
 			return false;
 		}
 		boolean hasSelectableRow = false;
-		for (X_ZZLearner_v row : learners) {
-			if (row != null && row.getZZLearner_ID() > 0) {
+		for (DashboardLearnerRow row : learners) {
+			if (row != null && row.getRegistrationId() > 0) {
 				hasSelectableRow = true;
-				if (!selectedLearnerIds.contains(row.getZZLearner_ID())) {
+				if (!selectedRegistrationIds.contains(row.getRegistrationId())) {
 					return false;
 				}
 			}
@@ -266,72 +485,31 @@ public class DashboardLearnerVM {
 	}
 
 	public int getSelectedCount() {
-		return selectedLearnerIds.size();
+		return selectedRegistrationIds.size();
 	}
 
 	public String getPrintButtonLabel() {
-		return selectedLearnerIds.isEmpty()
+		return selectedRegistrationIds.isEmpty()
 				? "Print Registration Letter"
-				: "Print Registration Letter (" + selectedLearnerIds.size() + ")";
+				: "Print Registration Letter (" + selectedRegistrationIds.size() + ")";
 	}
 
 	public boolean isCanPrintRegistrationLetter() {
 		return canPrintRegistrationLetter;
 	}
 
+	public String getStatusHeader() {
+		return getTranslatedColumnTitle(I_ZZLearnerDGProgramme.Table_Name,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_DocStatus, "Status");
+	}
+
+	public String getEmployerHeader() {
+		return getTranslatedColumnTitle(I_ZZLearnerDGProgramme.Table_Name,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID, "Employer");
+	}
+
 	private static void showLetterMessage(String message) {
 		MasterUtil.showInfoDialog("Registration Letter", List.of(message), null);
-	}
-	
-	@Command
-	public void zoomLearner(@BindingParam("row") X_ZZLearner_v row) {
-		NamePair contextOpenFormModel = new ValueNamePair(MenuContextInfo.OpenFormModelEdit, MenuContextInfo.OpenFormModelKey);
-		NamePair contextLearnerID = new KeyNamePair(row.getZZLearner_ID(), WebForm.recordIDMenuContextKeyNonPlus);
-		MasterUtil.openFormByUU(learnerAssessmentFormUU, contextLearnerID, contextOpenFormModel);
-	}
-	
-	private void initList() {
-		activePage = 0;
-		Query countQuery = buildQuery();
-		try {
-			totalSize = countQuery.count();
-		} catch (Exception e) {
-			totalSize = 0;
-		}
-		fetchPage();
-	}
-	
-	private void fetchPage() {
-		Query learnerQuery = buildQuery();
-		learnerQuery.setOrderBy("Created DESC");
-		learnerQuery.setPage(pageSize, activePage);
-		
-		learners.clear();
-		learners.addAll(learnerQuery.list());
-	}
-	
-	private Query buildQuery() {
-		StringBuilder whereClause = new StringBuilder("IsActive='Y'");
-		List<Object> params = new ArrayList<>();
-		
-		if (searchFirstName != null && !searchFirstName.trim().isEmpty()) {
-			whereClause.append(" AND UPPER(ZZFirstName) LIKE UPPER(?)");
-			params.add("%" + searchFirstName.trim() + "%");
-		}
-		
-		if (searchSurname != null && !searchSurname.trim().isEmpty()) {
-			whereClause.append(" AND UPPER(Surname) LIKE UPPER(?)");
-			params.add("%" + searchSurname.trim() + "%");
-		}
-		
-		if (searchIdNumber != null && !searchIdNumber.trim().isEmpty()) {
-			whereClause.append(" AND UPPER(ZZ_ID_Passport_No) LIKE UPPER(?)");
-			params.add("%" + searchIdNumber.trim() + "%");
-		}
-		
-		return MTable.get(Env.getCtx(), X_ZZLearner_v.Table_Name)
-				.createQuery(whereClause.toString(), null)
-				.setParameters(params);
 	}
 
 	public MenuContextInfo getMenuContextInfo() {
@@ -342,11 +520,11 @@ public class DashboardLearnerVM {
 		this.menuContextInfo = menuContextInfo;
 	}
 
-	public ListModelList<X_ZZLearner_v> getLearners() {
+	public ListModelList<DashboardLearnerRow> getLearners() {
 		return learners;
 	}
 
-	public void setLearners(ListModelList<X_ZZLearner_v> learners) {
+	public void setLearners(ListModelList<DashboardLearnerRow> learners) {
 		this.learners = learners;
 	}
 
@@ -373,7 +551,7 @@ public class DashboardLearnerVM {
 	public void setSearchIdNumber(String searchIdNumber) {
 		this.searchIdNumber = searchIdNumber;
 	}
-	
+
 	public int getActivePage() {
 		return activePage;
 	}
