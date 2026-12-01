@@ -136,6 +136,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	private static final String OPEN_REGISTRATION_MESSAGE =
 			"This learner already has an open registration. A new registration cannot be started.";
 	private static final String DRAFT_ONLY_MESSAGE = "Only draft learner registrations can be edited.";
+	private static final String LEARNER_ORGANISATION_INFO_WINDOW = "Learner Organisation Info";
 
 	private TableModel tmNames;
 	private TableModel tmGeneralDetail;
@@ -2761,7 +2762,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		});
 		colAgent.setEventHandle((event, cellModel) -> {
 			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) return;
-			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID);
+			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
 			para.setWhereClause(agentWhere);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
@@ -3300,7 +3302,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) {
 				return;
 			}
-			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID);
+			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
 			para.setWhereClause(empWhere);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
@@ -4230,7 +4233,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) {
 				return;
 			}
-			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID);
+			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
 			para.setWhereClause(whereClause);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
