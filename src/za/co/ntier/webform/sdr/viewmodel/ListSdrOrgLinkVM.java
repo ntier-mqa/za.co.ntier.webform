@@ -200,8 +200,8 @@ public class ListSdrOrgLinkVM {
 		ValueNamePair zzDocStatus = (ValueNamePair)row.get(I_ZZSdfOrganisation_v.COLUMNNAME_ZZ_DocStatus);
 		boolean isOrgEditable = X_ZZSdfOrganisation_v.ZZ_DOCSTATUS_Approved.equals(zzDocStatus.getValue())
 				|| X_ZZSdfOrganisation_v.ZZ_DOCSTATUS_Pending.equals(zzDocStatus.getValue());
-		isOrgEditable = isOrgEditable && row.get(ListSdrOrgLinkVM.ROLE_key).equals(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Primary);
-		return true;
+		isOrgEditable = isOrgEditable && Objects.equal(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Primary, row.get(ListSdrOrgLinkVM.ROLE_key));
+		return isOrgEditable;
 	}
 	
 	@Command
