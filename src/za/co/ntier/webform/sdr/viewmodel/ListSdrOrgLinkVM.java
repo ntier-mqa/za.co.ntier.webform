@@ -56,12 +56,20 @@ public class ListSdrOrgLinkVM {
 	public boolean isStatementAvailable(Map<String, Object> row) {
 		ValueNamePair zzDocStatus = (ValueNamePair)row.get(I_ZZSdfOrganisation_v.COLUMNNAME_ZZ_DocStatus);
 		return zzDocStatus != null && X_ZZSdfOrganisation_v.ZZ_DOCSTATUS_Approved.equals(zzDocStatus.getValue())
-				&& row.get(I_ZZSdfOrganisation_v.COLUMNNAME_C_BPartner_ID) != null;
+				&& row.get(I_ZZSdfOrganisation_v.COLUMNNAME_C_BPartner_ID) != null
+				// MQA-458: grant statements are for the Primary SDF only, never Secondary.
+				&& Objects.equal(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Primary, row.get(ListSdrOrgLinkVM.ROLE_key));
 	}
+
+	private static final String STATEMENT_NOT_ALLOWED = "Grant statements are only available to the Primary SDF of an approved organisation.";
 
 	@Command
 	@NotifyChange({"statementVisible", "statementOrgName", "statementDateFrom", "statementDateTo"})
 	public void openStatement(@BindingParam("row") Map<String, Object> row) {
+		if (row == null || !isStatementAvailable(row)) {
+			showStatementMessage(STATEMENT_NOT_ALLOWED);
+			return;
+		}
 		statementRow = row;
 		LocalDate today = LocalDate.now();
 		// Default to the start of the current financial year (1 April).
@@ -83,6 +91,12 @@ public class ListSdrOrgLinkVM {
 	public void generateStatement() {
 		if (statementRow == null)
 			return;
+		if (!isStatementAvailable(statementRow)) {
+			showStatementMessage(STATEMENT_NOT_ALLOWED);
+			statementVisible = false;
+			statementRow = null;
+			return;
+		}
 		if (statementDateFrom == null || statementDateTo == null) {
 			showStatementMessage("Please enter a Start Date and an End Date.");
 			return;
