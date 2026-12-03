@@ -214,7 +214,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	private NavTabPanel uploadDetailTabPanel;
 	private X_ZZLearnerDGProgramme draftRegistration;
 	private final DaoManage registrationDao = new DaoManage();
+	public static final String OPEN_MODEL_AMEND = "amend";
+
 	private boolean showResumeDraft;
+	private boolean amendMode = false;
 	private PO targetChildPo;
 
 	public String getSelectedDGProgrammeTitle() {
@@ -546,6 +549,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		});
 
 		setFormInfo(new FormInfo(menuContextInfo));
+		String openFormModel = menuContextInfo != null && menuContextInfo.getWinNo() >= 0
+				? Env.getContext(Env.getCtx(), menuContextInfo.getWinNo(), "+" + MenuContextInfo.OpenFormModelKey)
+				: null;
+		amendMode = OPEN_MODEL_AMEND.equalsIgnoreCase(openFormModel);
 		setMainTab(new NavTab() {
 			@Override
 			protected boolean validateActiveTab(boolean emptyAsValid) {
@@ -761,11 +768,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			return;
 		}
 
-		int programmeId = selectedDGProgramme == null ? 0 : selectedDGProgramme.getZZ_Program_Master_Data_ID();
-		X_ZZLearnerDGProgramme draft = findDraftRegistration(learner.getZZLearner_ID(), programmeId);
-		if (draft == null) {
-			MasterUtil.showInfoDialog(DRAFT_ONLY_MESSAGE, MasterUtil.fCloseActiveWindow);
-			return;
+		X_ZZLearnerDGProgramme draft = null;
+		if (!amendMode) {
+			int programmeId = selectedDGProgramme == null ? 0 : selectedDGProgramme.getZZ_Program_Master_Data_ID();
+			draft = findDraftRegistration(learner.getZZLearner_ID(), programmeId);
+			if (draft == null) {
+				MasterUtil.showInfoDialog(DRAFT_ONLY_MESSAGE, MasterUtil.fCloseActiveWindow);
+				return;
+			}
 		}
 
 		person = (X_ZZPerson) MTable.get(Env.getCtx(), X_ZZPerson.Table_Name).getPO(learner.getZZPerson_ID(), null);
@@ -789,9 +799,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		showCreateNew = false;
 
 		isNew = false;
-		loadDraftRegistration(draft);
+		if (draft != null) {
+			loadDraftRegistration(draft);
+		}
 		loadData();
 		setupPhase2Tabs();
+		if (amendMode) {
+			populateDisabilityFromPerson();
+		}
 	}
 
 	private void loadSaved(String idValue, int idTypeId) {
@@ -876,7 +891,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		initExperientialLearning();
 		// Employment History tab removed as per client request
 		// initEmploymentHistory();
-		initRegistrationTab();
+		if (!amendMode) {
+			initRegistrationTab();
+		}
 		initUploadDocument();
 		populateDisabilityFromPerson();
 	}
@@ -1200,6 +1217,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	private int getRegistrationTabIndex() {
+		if (amendMode) {
+			return -1;
+		}
 		if (registrationTabPanel != null && mainTab != null && mainTab.getTabPanelModel() != null) {
 			int idx = mainTab.getTabPanelModel().indexOf(registrationTabPanel);
 			if (idx >= 0) return idx;
@@ -1295,7 +1315,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		if (!identityValidated) {
 			throw new AdempiereException("Validate the learner before saving the registration.");
 		}
-		X_ZZLearnerDGProgramme draft = checkRegistrationBeforeSave(trxName);
+		X_ZZLearnerDGProgramme draft = amendMode ? null : checkRegistrationBeforeSave(trxName);
 		if (learner == null) {
 			learner = (X_ZZLearner) daoManage.getDaoForSave(X_ZZLearner.Table_Name);
 		}
@@ -1357,7 +1377,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		// 7. Save registration record ONLY if activeIndex reaches the Registration tab
 		int regIndex = getRegistrationTabIndex();
-		if (activeIndex >= regIndex && learner != null && learner.getZZLearner_ID() > 0) {
+		if (!amendMode && regIndex >= 0 && activeIndex >= regIndex && learner != null && learner.getZZLearner_ID() > 0) {
 			saveRegistrationRecord(trxName, learner.getZZLearner_ID(), draft);
 		}
 	}
@@ -1415,7 +1435,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		if (!identityValidated) {
 			throw new AdempiereException("Validate the learner before saving the registration.");
 		}
-		X_ZZLearnerDGProgramme draft = checkRegistrationBeforeSave(trxName);
+		X_ZZLearnerDGProgramme draft = amendMode ? null : checkRegistrationBeforeSave(trxName);
 		if (learner == null) {
 			learner = (X_ZZLearner) daoManage.getDaoForSave(X_ZZLearner.Table_Name);
 		}
@@ -1451,7 +1471,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		learner.saveEx(trxName);
 
 		saveChildTables(trxName, learner.getZZLearner_ID());
-		saveRegistrationRecord(trxName, learner.getZZLearner_ID(), draft);
+		if (!amendMode) {
+			saveRegistrationRecord(trxName, learner.getZZLearner_ID(), draft);
+		}
 	}
 
 	private X_ZZLearnerDGProgramme checkRegistrationBeforeSave(String trxName) {
@@ -2138,7 +2160,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	private void setupPhase2Tabs() {
-		initRegistrationTab();
+		if (!amendMode) {
+			initRegistrationTab();
+		}
 		initUploadDocument();
 		BindUtils.postNotifyChange(null, null, this, "tmRegistration");
 		BindUtils.postNotifyChange(null, null, this, "tmDocumentUpload");

@@ -81,6 +81,7 @@
   	<column label="Programme" width="240px"/>
   	<column label="@init(vm.statusHeader)" width="140px"/>
   	<column label="@init(vm.employerHeader)" width="220px"/>
+  	<column label="Action" width="80px" align="center"/>
   </columns>
   <rows>
     <template name="model" var="item">
@@ -95,6 +96,10 @@
         <label value="@init(item.programme)"/>
         <label value="@init(item.status)"/>
         <label value="@init(item.employer)"/>
+        <button iconSclass="z-icon-wrench"
+                sclass="z-button"
+                tooltiptext="Amend Learner"
+                onClick="@command('cmdAmendLearner', row=item)"/>
       </row>
     </template>
   </rows>

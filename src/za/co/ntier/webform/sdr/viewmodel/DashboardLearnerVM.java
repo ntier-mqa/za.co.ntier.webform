@@ -21,12 +21,15 @@ import org.compiere.model.MColumn;
 import org.compiere.model.MPInstance;
 import org.compiere.model.MProcess;
 import org.compiere.model.MRole;
+import org.compiere.model.MTable;
 import org.compiere.model.MUser;
+import org.compiere.model.PO;
 import org.compiere.process.ProcessInfo;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
 import org.compiere.util.ValueNamePair;
@@ -69,6 +72,7 @@ public class DashboardLearnerVM {
 	private static final String PRINT_LETTER_PROCESS_VALUE = "PrintLearnerRegistrationLetter";
 	private static final String PRINT_LETTER_PROCESS_CLASS = "za.co.ntier.learner.process.PrintLearnerRegistrationLetter";
 	private static final String PARAM_REGISTRATION_IDS = "ZZLearnerDGProgramme_IDs";
+	private static final String LEARNER_REGISTRATION_FORM_UU = "1cca2356-f004-4d7b-9a75-20078cf071b0";
 
 	private MenuContextInfo menuContextInfo;
 	private ListModelList<DashboardLearnerRow> learners = new ListModelList<>();
@@ -221,6 +225,24 @@ public class DashboardLearnerVM {
 	@NotifyChange({"learners", "allPageSelected", "selectedCount", "printButtonLabel"})
 	public void cmdClearSelection() {
 		selectedRegistrationIds.clear();
+	}
+
+	@Command
+	public void cmdAmendLearner(@BindingParam("row") DashboardLearnerRow row) {
+		if (row == null || row.getRegistrationId() <= 0) {
+			return;
+		}
+		PO reg = MTable.get(Env.getCtx(), I_ZZLearnerDGProgramme.Table_Name)
+				.getPO(row.getRegistrationId(), null);
+		int learnerId = reg != null ? reg.get_ValueAsInt(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearner_ID) : 0;
+		if (learnerId <= 0) {
+			showLetterMessage("Learner record could not be found for this registration.");
+			return;
+		}
+		MasterUtil.openFormByUU(
+				LEARNER_REGISTRATION_FORM_UU,
+				new KeyNamePair(learnerId, WebForm.recordIDMenuContextKeyNonPlus),
+				new ValueNamePair(LearnerRegistrationVM.OPEN_MODEL_AMEND, MenuContextInfo.OpenFormModelKey));
 	}
 
 	@Command
