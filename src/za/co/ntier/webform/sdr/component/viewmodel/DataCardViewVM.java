@@ -21,6 +21,8 @@ public class DataCardViewVM extends BaseComponentVM<TableModel>{
 	@Command
 	@SmartNotifyChange("indexInfo")
 	public void cmdNew() {
+		if (getComponent().isReadonly())
+			return;
 		if (getComponent().getVirtualRow().validate(null))
 			getComponent().newRow();
 	}
@@ -28,6 +30,8 @@ public class DataCardViewVM extends BaseComponentVM<TableModel>{
 	@Command
 	@SmartNotifyChange("indexInfo")
 	public void cmdDelete() {
+		if (getComponent().isReadonly())
+			return;
 		getComponent().deleteRow();
 		getComponent().getVirtualRow().validate(null);
 	}

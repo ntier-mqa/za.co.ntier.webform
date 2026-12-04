@@ -10,6 +10,7 @@ import org.compiere.model.MTable;
 import org.compiere.model.PO;
 import org.compiere.model.Query;
 import org.compiere.model.X_AD_User;
+import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.ValueNamePair;
@@ -62,6 +63,11 @@ public class MaintainOrganisationVM extends BaseAppVM {
 	public void init(@ExecutionArgParam(WebForm.menuContextInfoKey) MenuContextInfo menuContextInfo){
 		
 		initMaintab();
+		
+		readOnly = isViewOnlyLink(menuContextInfo.getRecordID());
+		if (readOnly) {
+			applyReadOnly();
+		}
 		
 		MBPartner_New sOrgPO = initOrg(menuContextInfo);
 		
@@ -326,6 +332,42 @@ public class MaintainOrganisationVM extends BaseAppVM {
 		orgContactDetailBean.init(null);
 		
 		return orgContactDetailBean;
+	}
+
+	/** True when the organisation is opened from a link that may only view it (MQA-464). */
+	private boolean readOnly = false;
+
+	public boolean isReadOnly() {
+		return readOnly;
+	}
+
+	/**
+	 * Only the organisation's Primary SDF may change its details. The form is opened from the SDF's
+	 * own ZZSdfOrganisation link (Record_ID); any role other than Primary - i.e. a Secondary SDF -
+	 * gets the details view-only.
+	 */
+	private boolean isViewOnlyLink(int sdfOrganisationID) {
+		if (sdfOrganisationID <= 0) {
+			return false;
+		}
+		String role = DB.getSQLValueStringEx(null,
+				"SELECT " + X_ZZSdfOrganisation.COLUMNNAME_ZZSdfRoleType
+				+ " FROM " + X_ZZSdfOrganisation.Table_Name
+				+ " WHERE " + X_ZZSdfOrganisation.COLUMNNAME_ZZSdfOrganisation_ID + " = ?",
+				sdfOrganisationID);
+		return !X_ZZSdfOrganisation.ZZSDFROLETYPE_PrimarySDF.equals(role);
+	}
+
+	/** Makes the header and every tab's tables view-only (see TableModel.setReadonly). */
+	private void applyReadOnly() {
+		names.setReadonly(true);
+		for (NavTabPanel panel : mainTab.getTabPanelModel()) {
+			for (Object comp : panel.getCompModel()) {
+				if (comp instanceof TableModel tm) {
+					tm.setReadonly(true);
+				}
+			}
+		}
 	}
 
 	private void checkOrg () {
@@ -865,13 +907,25 @@ public class MaintainOrganisationVM extends BaseAppVM {
 	
 	@Override
 	public String deleteLabel() {
-		return "Cancel";
+		return readOnly ? "Close" : "Cancel";
+	}
+
+	/** No Save & Exit for a view-only SDF; TabButtonVM also refuses saveApp when this is false. */
+	@Override
+	public boolean isSupportSave() {
+		return !readOnly;
 	}
 	
 	@Override
 	public boolean onNextTab(NavTab navTab) {
 		if (navTab == null) {
 			return false;
+		}
+
+		// View-only: just move between tabs - nothing is validated or saved.
+		if (readOnly) {
+			navTab.doNextTab();
+			return true;
 		}
 
 		int activeIndex = navTab.getActiveTabIndex();
@@ -887,6 +941,11 @@ public class MaintainOrganisationVM extends BaseAppVM {
 	public boolean onPrevTab(NavTab navTab) {
 		if (navTab == null) {
 			return false;
+		}
+
+		if (readOnly) {
+			navTab.doPrevTab();
+			return true;
 		}
 
 		int activeIndex = navTab.getActiveTabIndex();
@@ -1005,6 +1064,10 @@ public class MaintainOrganisationVM extends BaseAppVM {
 
 	@Override
 	public void doSave(String trxName) {
+		// Every save path (saveApp, submitApp) ends here, so this is the server-side stop.
+		if (readOnly) {
+			throw new AdempiereException("Only the Primary SDF can change the Organisation Details.");
+		}
 		checkOrg();
 		super.doSave(trxName);
 		updateMaintainStatus(trxName);

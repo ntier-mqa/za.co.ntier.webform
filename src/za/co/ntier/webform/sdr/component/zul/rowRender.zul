@@ -78,7 +78,7 @@
               	@validator(vmRowRender.cellValidator, cellModel=vmRowRender.row[col], vm=vmRowRender)" 
               onChange="@command('cmdValueChanged', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)"/>
             
-            <button if="${ vmRowRender.row[col].cellType eq CellModel.SEARCH_CELL }"
+            <button if="${ vmRowRender.row[col].cellType eq CellModel.SEARCH_CELL and !vmRowRender.tableModel.readonly }"
 			  iconSclass="z-icon-fw z-icon-magnifying-glass z-icon-solid"
 			  label="@bind(col.btText ne null ? col.btText : col.title)"
               onClick="@command('cmdBtClick', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)"/>
@@ -134,7 +134,7 @@
 	              <label
 	              	sclass="break-text"
 	                value="@load(vmRowRender.row[col].fileName)" />
-	              <div>
+	              <div visible="@init(!vmRowRender.tableModel.readonly)">
 	              <button sclass="btn-circle removeAttachment"
 	                iconSclass="z-icon-xmark" label="" tooltiptext="Remove"
 	                onClick="@command('cmdRemoveAttachment', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)" />
@@ -142,6 +142,7 @@
                </div>
                
               <fileupload
+                visible="@init(!vmRowRender.tableModel.readonly)"
                 iconSclass="z-icon-arrow-up-from-bracket z-icon-solid"
                 label="@init(( vmRowRender.row[col].mandatory ? vmRowRender.row[col].btText += ' * ' : vmRowRender.row[col].btText ))"
                 onUpload="@command('cmdUploadFile', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)"
@@ -171,7 +172,7 @@
               valueInLocalDate="@bind(vmRowRender.row[col].localDate)"
               onChange="@command('cmdValueChanged', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)" />
 
-			<button if="${vmRowRender.row[col].cellType eq CellModel.BUTTON_CELL}"
+			<button if="${vmRowRender.row[col].cellType eq CellModel.BUTTON_CELL and !vmRowRender.tableModel.readonly}"
 			  iconSclass="@init(vmRowRender.row[col].iconSclass)"
 			  label="@load(vmRowRender.row[col].btText ne null ? vmRowRender.row[col].btText : col.title)"
               onClick="@command('cmdBtClick', tableModel = vmRowRender.tableModel, row = vmRowRender.row, col = col)"/>

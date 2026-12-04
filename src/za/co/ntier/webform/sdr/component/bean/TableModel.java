@@ -1203,4 +1203,35 @@ public class TableModel implements ISaveForm {
 		this.rowReadonlyLogic = rowReadonlyLogic;
 	}
 
+	private boolean readonly = false;
+
+	/**
+	 * View-only table: shown with its data, but nothing in it can be changed.
+	 */
+	public boolean isReadonly() {
+		return readonly;
+	}
+
+	/**
+	 * Makes the whole table view-only: every column read-only (read-only columns are also skipped
+	 * by validation and by saving - see CellModel.isIgnore), every row non-editable, and no
+	 * add/remove commands. The row renderer and card view additionally hide their search, upload,
+	 * attachment and add/delete controls, and refuse those commands, when this is set.
+	 * Call once the columns are in place; it is not reversible.
+	 */
+	public void setReadonly(boolean readonly) {
+		this.readonly = readonly;
+		if (!readonly) {
+			return;
+		}
+		if (getColumnInfos() != null) {
+			for (ColumnModel col : getColumnInfos()) {
+				col.setReadonly(true);
+			}
+		}
+		setRowReadonlyLogic(row -> true);
+		// null hides the grid's command column altogether (isShowCommandBt)
+		setCommandSetting(null);
+	}
+
 }
