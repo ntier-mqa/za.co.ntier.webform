@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<idspace>
+  <window id="trancheDocsWin"
+          mode="modal"
+          title="Upload Tranche Documents"
+          closable="true"
+          width="780px"
+          sclass="sdrForm"
+          position="center,center"
+          viewModel="@id('vm') @init('za.co.ntier.webform.sdr.viewmodel.TrancheDocsDialogVM')"
+          onClose="@command('cmdClose', win=trancheDocsWin)">
+
+    <div style="display:flex; flex-direction:column; gap:12px; padding:12px; max-height:80vh; overflow-y:auto;">
+
+      <!-- Learner & Programme context summary -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; padding:10px; background:#f8f9fa; border:1px solid #e0e0e0; border-radius:4px;">
+        <div>
+          <label value="Learner: " style="font-weight:bold;" />
+          <label value="@load(vm.learnerName)" />
+        </div>
+        <div>
+          <label value="ID / Passport No: " style="font-weight:bold;" />
+          <label value="@load(vm.idNumber)" />
+        </div>
+        <div>
+          <label value="Programme: " style="font-weight:bold;" />
+          <label value="@load(vm.programmeName)" />
+        </div>
+        <div>
+          <label value="Financial Year: " style="font-weight:bold;" />
+          <label value="@load(vm.financialYearLabel)" />
+        </div>
+      </div>
+
+      <!-- Document Type (Tranche) selector -->
+      <div style="display:flex; align-items:center; gap:10px;">
+        <label value="Document Type:" style="font-weight:bold; min-width:120px;" />
+        <listbox mold="select"
+                 width="240px"
+                 model="@load(vm.trancheOptions)"
+                 selectedItem="@bind(vm.selectedTranche)"
+                 onSelect="@command('cmdSelectTranche', line=self.selectedItem.value)">
+          <template name="model" var="tranche">
+            <listitem label="@load(vm.getTrancheLabel(tranche))" value="@load(tranche)" />
+          </template>
+        </listbox>
+      </div>
+
+      <!-- Required Documents Grid -->
+      <grid model="@load(vm.docRows)" emptyMessage="No required documents defined for this tranche." sizedByContent="false">
+        <columns sizable="true">
+          <column label="@init(vm.docNameHeader)" hflex="2" />
+          <column label="Uploaded File" hflex="2" />
+          <column label="Actions" width="230px" align="center" />
+        </columns>
+        <rows>
+          <template name="model" var="item">
+            <row>
+              <div>
+                <label value="@load(item.docName)" />
+                <label value=" *" style="color:#d32f2f; font-weight:bold;" visible="@load(item.mandatory)" />
+              </div>
+              <div>
+                <a label="@load(item.fileName)"
+                   visible="@load(item.uploaded)"
+                   style="word-break:break-all; cursor:pointer;"
+                   tooltiptext="Download file"
+                   onClick="@command('cmdDownloadDoc', row=item)" />
+                <label value="Not uploaded"
+                       visible="@load(!item.uploaded)"
+                       style="color:#888888; font-style:italic;" />
+              </div>
+              <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                <fileupload label="@load(item.uploaded ? 'Re-upload' : 'Upload')"
+                            iconSclass="z-icon-upload"
+                            upload="@load(vm.uploadSetting)"
+                            onUpload="@command('cmdUploadDoc', row=item, media=event.media)" />
+                <button iconSclass="z-icon-download"
+                        tooltiptext="Download"
+                        visible="@load(item.uploaded)"
+                        onClick="@command('cmdDownloadDoc', row=item)" />
+                <button iconSclass="z-icon-trash"
+                        tooltiptext="Delete"
+                        visible="@load(item.uploaded)"
+                        onClick="@command('cmdDeleteDoc', row=item)" />
+              </div>
+            </row>
+          </template>
+        </rows>
+      </grid>
+
+      <label value="You have unsaved changes. Click Save to apply them."
+             visible="@load(vm.hasPendingChanges)"
+             style="color:#e65100; font-weight:500;" />
+
+      <!-- Footer actions -->
+      <div sclass="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid #e0e0e0;">
+        <button label="Save"
+                iconSclass="z-icon-floppy-disk"
+                sclass="btn btn-primary"
+                disabled="@load(!vm.hasPendingChanges)"
+                onClick="@command('cmdSave', win=trancheDocsWin)" />
+        <button label="Cancel"
+                iconSclass="z-icon-xmark"
+                onClick="@command('cmdClose', win=trancheDocsWin)" />
+      </div>
+
+    </div>
+  </window>
+</idspace>

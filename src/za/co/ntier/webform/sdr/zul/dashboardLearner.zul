@@ -67,7 +67,7 @@
           onClick="@command('cmdClearSelection')" />
 </div>
 
-<paging sclass="custom-paging" totalSize="@load(vm.totalSize)" pageSize="@load(vm.pageSize)" activePage="@bind(vm.activePage)" onPaging="@command('cmdPaging')" detailed="true" mold="os" />
+<paging sclass="custom-paging" totalSize="@load(vm.totalSize)" pageSize="@load(vm.pageSize)" activePage="@bind(vm.activePage)" visible="@load(vm.totalSize gt vm.pageSize)" onPaging="@command('cmdPaging')" detailed="true" mold="os" />
 <grid vflex="1" model="@load(vm.learners)" sizedByContent="true" emptyMessage="No learners found">
   <columns sizable="true">
   	<column visible="@load(vm.canPrintRegistrationLetter)" width="45px" align="center">
@@ -81,7 +81,7 @@
   	<column label="Programme" width="240px"/>
   	<column label="@init(vm.statusHeader)" width="140px"/>
   	<column label="@init(vm.employerHeader)" width="220px"/>
-  	<column label="Action" width="80px" align="center"/>
+  	<column label="Action" width="110px" align="center"/>
   </columns>
   <rows>
     <template name="model" var="item">
@@ -96,10 +96,17 @@
         <label value="@init(item.programme)"/>
         <label value="@init(item.status)"/>
         <label value="@init(item.employer)"/>
-        <button iconSclass="z-icon-wrench"
-                sclass="z-button"
-                tooltiptext="Amend Learner"
-                onClick="@command('cmdAmendLearner', row=item)"/>
+        <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
+          <button iconSclass="z-icon-wrench"
+                  sclass="z-button"
+                  tooltiptext="Amend Learner"
+                  onClick="@command('cmdAmendLearner', row=item)"/>
+          <button iconSclass="z-icon-upload"
+                  sclass="z-button"
+                  tooltiptext="Upload Docs"
+                  visible="@load(vm.canUploadTrancheDocs)"
+                  onClick="@command('cmdOpenTrancheDocs', row=item)"/>
+        </div>
       </row>
     </template>
   </rows>
