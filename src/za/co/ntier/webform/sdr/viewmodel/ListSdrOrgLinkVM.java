@@ -214,7 +214,11 @@ public class ListSdrOrgLinkVM {
 		ValueNamePair zzDocStatus = (ValueNamePair)row.get(I_ZZSdfOrganisation_v.COLUMNNAME_ZZ_DocStatus);
 		boolean isOrgEditable = X_ZZSdfOrganisation_v.ZZ_DOCSTATUS_Approved.equals(zzDocStatus.getValue())
 				|| X_ZZSdfOrganisation_v.ZZ_DOCSTATUS_Pending.equals(zzDocStatus.getValue());
-		isOrgEditable = isOrgEditable && Objects.equal(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Primary, row.get(ListSdrOrgLinkVM.ROLE_key));
+		// MQA-464: Secondary SDFs may open Org. Details too, but MaintainOrganisationVM shows it
+		// read-only for them. Only the Primary SDF can change it.
+		Object role = row.get(ListSdrOrgLinkVM.ROLE_key);
+		isOrgEditable = isOrgEditable && (Objects.equal(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Primary, role)
+				|| Objects.equal(X_ZZSdfOrganisation_v.ZZSDFROLETYPE_Secondary, role));
 		return isOrgEditable;
 	}
 	

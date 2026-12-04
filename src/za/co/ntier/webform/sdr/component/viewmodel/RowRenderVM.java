@@ -148,6 +148,8 @@ public class RowRenderVM extends BaseComponentVM<RowModel>{
 			, @BindingParam("row") RowModel rowModel
 			, @BindingParam("col") ColumnModel colModel
 			, @ContextParam(ContextType.TRIGGER_EVENT) Event event) throws IOException {
+		if (tableModel.isReadonly())
+			return;
 		tableModel.cmdCellAction(rowModel, colModel, event);
 	}
 	
@@ -157,6 +159,8 @@ public class RowRenderVM extends BaseComponentVM<RowModel>{
 			, @BindingParam("row") RowModel rowModel
 			, @BindingParam("col") ColumnModel colModel
 			, @ContextParam(ContextType.TRIGGER_EVENT) UploadEvent event) throws IOException {
+		if (tableModel.isReadonly())
+			return;
 		rowModel.get(colModel).resetValidate();
 		tableModel.cmdUploadFile(rowModel, colModel, event);
 	}
@@ -166,6 +170,8 @@ public class RowRenderVM extends BaseComponentVM<RowModel>{
 			, @BindingParam("row") RowModel rowModel
 			, @BindingParam("col") ColumnModel colModel
 			, @ContextParam(ContextType.TRIGGER_EVENT) Event event) throws IOException {
+		if (tableModel.isReadonly())
+			return;
 		tableModel.cmdRemoveAttachment(rowModel, colModel, event);
 		
 	}
@@ -175,6 +181,8 @@ public class RowRenderVM extends BaseComponentVM<RowModel>{
 			, @BindingParam("row") RowModel rowModel
 			, @BindingParam("col") ColumnModel colModel
 			, @ContextParam(ContextType.TRIGGER_EVENT) Event event) throws IOException{
+		if (tableModel.isReadonly())
+			return;
 		tableModel.addNewRow(rowModel);
 	}
 	
@@ -183,6 +191,8 @@ public class RowRenderVM extends BaseComponentVM<RowModel>{
 			, @BindingParam("row") RowModel rowModel
 			, @BindingParam("col") ColumnModel colModel
 			, @ContextParam(ContextType.TRIGGER_EVENT) Event event) throws IOException{
+		if (tableModel.isReadonly())
+			return;
 		tableModel.removeRow(rowModel);
 	}
 	

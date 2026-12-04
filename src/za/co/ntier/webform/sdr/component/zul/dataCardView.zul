@@ -25,7 +25,7 @@
   </div>
  	
  	<div sclass="tbToolbar" style="display:flex;padding:10px 20px 10px 0">
- 		<div sclass="cmToolbar" style="">
+ 		<div sclass="cmToolbar" style="" visible="@init(!vmDataCardView.component.readonly)">
  			<a sclass="z-button"
  				iconSclass="z-icon-plus" 
  				onClick="@command('cmdNew')" />
