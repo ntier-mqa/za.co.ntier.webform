@@ -55,6 +55,7 @@ import za.co.ntier.api.model.I_ZZPerson;
 import za.co.ntier.api.model.I_ZZ_AlternateIDType;
 import za.co.ntier.api.model.I_ZZ_Institution;
 import za.co.ntier.api.model.I_ZZ_Program_Master_Data;
+import za.co.ntier.api.model.X_ZZLearnerDGProgramme;
 import za.co.ntier.webform.form.MasterUtil;
 import za.co.ntier.webform.form.MenuContextInfo;
 import za.co.ntier.webform.form.WebForm;
@@ -82,6 +83,7 @@ public class DashboardLearnerVM {
 	private boolean isSdpAdmin;
 	private boolean isAgentUser;
 	private boolean canPrintRegistrationLetter;
+	private boolean canUploadTrancheDocs;
 	private int userBpId;
 
 	private String searchFirstName;
@@ -154,7 +156,9 @@ public class DashboardLearnerVM {
 		String roleUU = currentRole != null ? currentRole.getAD_Role_UU() : null;
 		this.isSdpAdmin = ROLE_SDP_ADMIN_UU.equals(roleUU);
 		this.isAgentUser = ROLE_AGENT_ADMIN_UU.equals(roleUU) || ROLE_AGENT_DG_APPLICATION_UU.equals(roleUU);
-		this.canPrintRegistrationLetter = this.isSdpAdmin || ROLE_AGENT_ADMIN_UU.equals(roleUU);
+		boolean isAdminRole = this.isSdpAdmin || ROLE_AGENT_ADMIN_UU.equals(roleUU);
+		this.canPrintRegistrationLetter = isAdminRole;
+		this.canUploadTrancheDocs = isAdminRole;
 
 		int loginUserId = Env.getAD_User_ID(Env.getCtx());
 		MUser loginUser = loginUserId > 0 ? MUser.get(Env.getCtx(), loginUserId) : null;
@@ -243,6 +247,32 @@ public class DashboardLearnerVM {
 				LEARNER_REGISTRATION_FORM_UU,
 				new KeyNamePair(learnerId, WebForm.recordIDMenuContextKeyNonPlus),
 				new ValueNamePair(LearnerRegistrationVM.OPEN_MODEL_AMEND, MenuContextInfo.OpenFormModelKey));
+	}
+
+	@Command
+	public void cmdOpenTrancheDocs(@BindingParam("row") DashboardLearnerRow row) {
+		if (!canUploadTrancheDocs || row == null || row.getRegistrationId() <= 0) {
+			return;
+		}
+		X_ZZLearnerDGProgramme dg = new X_ZZLearnerDGProgramme(Env.getCtx(), row.getRegistrationId(), null);
+		if (dg.get_ID() <= 0) {
+			MasterUtil.showInfoDialog("Upload Tranche Documents",
+					List.of("Learner record could not be found for this registration."), null);
+			return;
+		}
+		TrancheDocsDialogVM.TrancheConfig config = TrancheDocsDialogVM.resolveTrancheConfig(dg);
+		if (config.lines().isEmpty()) {
+			MasterUtil.showInfoDialog("Upload Tranche Documents",
+					List.of("No tranches have been configured for this programme."), null);
+			return;
+		}
+
+		Map<String, Object> args = new HashMap<>();
+		args.put(TrancheDocsDialogVM.ARG_REGISTRATION_ID, row.getRegistrationId());
+		args.put(TrancheDocsDialogVM.ARG_LEARNER_NAME, (row.getFirstName() + " " + row.getSurname()).trim());
+		args.put(TrancheDocsDialogVM.ARG_ID_NUMBER, row.getIdNumber());
+		args.put(TrancheDocsDialogVM.ARG_PROGRAMME_NAME, row.getProgramme());
+		Executions.createComponents(WebForm.getBundleResourcePath("sdr/zul/trancheDocsDialog.zul"), null, args);
 	}
 
 	@Command
@@ -518,6 +548,10 @@ public class DashboardLearnerVM {
 
 	public boolean isCanPrintRegistrationLetter() {
 		return canPrintRegistrationLetter;
+	}
+
+	public boolean isCanUploadTrancheDocs() {
+		return canUploadTrancheDocs;
 	}
 
 	public String getStatusHeader() {

@@ -3,36 +3,55 @@ package za.co.ntier.webform.form;
 
 import org.apache.commons.lang3.StringUtils;
 import org.compiere.model.MAttachment;
+import org.compiere.model.MAttachmentEntry;
 import org.compiere.model.PO;
 import org.compiere.util.Env;
+import org.compiere.util.Util;
 
 public final class AttachmentUtil {
     private AttachmentUtil() {}
 
     private record EntryNames(String normalizedPrefix, String newEntryName) {}
-    
-    private static EntryNames normalizedEntryNames (String btText, String fileName) {
-    	// sanitize btText: trim and remove '/'
-    	String rawPrefix = btText == null ? "" : btText.trim().replace("/", "");
+
+    private static String sanitizePrefix(String btText) {
+        // sanitize btText: trim and remove '/'
+        return btText == null ? "" : btText.trim().replace("/", "");
+    }
+
+    private static EntryNames normalizedEntryNames(String btText, String fileName) {
+        String rawPrefix = sanitizePrefix(btText);
         String normalizedPrefix = rawPrefix.isEmpty() ? "" : (rawPrefix + ":");
         String newEntryName = normalizedPrefix.isEmpty() ? fileName : (rawPrefix + ": " + fileName);
         return new EntryNames(normalizedPrefix, newEntryName);
     }
-    
+
+    public static void removeAttachmentEntry(PO po, String btText, String trxName) {
+        if (po == null || po.get_ID() <= 0) {
+            return;
+        }
+        removeAttachmentEntry(po.get_Table_ID(), po.get_ID(), /*Record_UU*/ null, btText, trxName);
+    }
+
     public static void removeAttachmentEntry(
-            PO po, String btText, String trxName) {
-    	
-    	EntryNames entryNames = AttachmentUtil.normalizedEntryNames (btText, null);
+            int tableId, int recordId, String recordUU, String btText, String trxName) {
+        if (tableId <= 0 || (recordId <= 0 && Util.isEmpty(recordUU))) {
+            return;
+        }
+
+        EntryNames entryNames = normalizedEntryNames(btText, null);
 
         // get or create container
-        MAttachment att = MAttachment.get(Env.getCtx(), po.get_Table_ID(), po.get_ID(), trxName);
+        MAttachment att = MAttachment.get(Env.getCtx(), tableId, recordId, recordUU, trxName);
         if (att != null) {
-        	// find existing entry by sanitized "<btText>:" prefix (with optional space in stored name)
+            // find existing entry by sanitized "<btText>:" prefix (with optional space in stored name)
             int idx = findEntryIndexByPrefix(att, entryNames.normalizedPrefix);
-            att.deleteEntry(idx);
-            att.saveEx(trxName);
-        }        
+            if (idx >= 0) {
+                att.deleteEntry(idx);
+                att.saveEx(trxName);
+            }
+        }
     }
+
     /**
      * Add or replace exactly one attachment entry identified by name prefix "<btText>:".
      * If found, updates its bytes; if the displayed file name changed, it deletes+readds
@@ -42,18 +61,30 @@ public final class AttachmentUtil {
      */
     public static void addOrReplaceAttachmentEntry(
             PO po, String fileName, byte[] bytes, String btText, String trxName) {
-
-        if (po == null || po.get_ID() <= 0)
+        if (po == null || po.get_ID() <= 0) {
             throw new IllegalArgumentException("Persist PO before attaching");
-        if (bytes == null || bytes.length == 0)
-            throw new IllegalArgumentException("Empty attachment data");
+        }
+        addOrReplaceAttachmentEntry(po.get_Table_ID(), po.get_ID(), /*Record_UU*/ null, fileName, bytes, btText, trxName);
+    }
 
-        EntryNames entryNames = AttachmentUtil.normalizedEntryNames (btText, fileName);
+    public static void addOrReplaceAttachmentEntry(
+            int tableId, int recordId, String recordUU, String fileName, byte[] bytes, String btText, String trxName) {
+        if (tableId <= 0 || (recordId <= 0 && Util.isEmpty(recordUU))) {
+            throw new IllegalArgumentException("Persist PO before attaching");
+        }
+        if (bytes == null || bytes.length == 0) {
+            throw new IllegalArgumentException("Empty attachment data");
+        }
+
+        EntryNames entryNames = normalizedEntryNames(btText, fileName);
 
         // get or create container
-        MAttachment att = MAttachment.get(Env.getCtx(), po.get_Table_ID(), po.get_ID(), trxName);
+        MAttachment att = MAttachment.get(Env.getCtx(), tableId, recordId, recordUU, trxName);
         if (att == null) {
-            att = new MAttachment(Env.getCtx(), po.get_Table_ID(), po.get_ID(), /*Record_UU*/ null, trxName);
+            att = new MAttachment(Env.getCtx(), tableId, recordId, recordUU, trxName);
+        }
+        if (!Util.isEmpty(recordUU) && Util.isEmpty(att.getRecord_UU())) {
+            att.setRecord_UU(recordUU);
         }
 
         // find existing entry by sanitized "<btText>:" prefix (with optional space in stored name)
@@ -77,9 +108,13 @@ public final class AttachmentUtil {
     }
 
     private static int findEntryIndexByPrefix(MAttachment att, String prefix) {
-        if (att == null) return -1;
+        if (att == null) {
+            return -1;
+        }
         String want = prefix == null ? "" : prefix.trim();
-        if (!want.isEmpty() && !want.endsWith(":")) want = want + ":";
+        if (!want.isEmpty() && !want.endsWith(":")) {
+            want = want + ":";
+        }
 
         for (int i = 0, n = att.getEntryCount(); i < n; i++) {
             String name = safeName(att.getEntryName(i));
@@ -97,32 +132,58 @@ public final class AttachmentUtil {
     private static String safeName(String s) {
         return s == null ? "" : s;
     }
-    
+
     public static String getFileNameFromAttachmentEntries(PO po, String btText, String trxName) {
-        if (po == null || po.get_ID() <= 0) return null;
+        if (po == null || po.get_ID() <= 0) {
+            return null;
+        }
+        return getFileNameFromAttachmentEntries(po.get_Table_ID(), po.get_ID(), /*Record_UU*/ null, btText, trxName);
+    }
 
-        MAttachment att = MAttachment.get(Env.getCtx(), po.get_Table_ID(), po.get_ID(), trxName);
-        if (att == null || att.getEntryCount() == 0) return null;
-
-        // sanitize btText: trim and remove all '/'
-        final String rawPrefix = btText == null ? "" : btText.trim().replace("/", "");
-        final String want = rawPrefix.isEmpty() ? "" : (rawPrefix + ":");
-
-        int idx = findEntryIndexByPrefix(att, want);
-        if (idx < 0 && StringUtils.isNotBlank(btText)) {
-        	return null;
-        }else if (idx < 0) {
-        	idx = 0; // fallback to first entry
+    public static String getFileNameFromAttachmentEntries(
+            int tableId, int recordId, String recordUU, String btText, String trxName) {
+        MAttachment att = loadAttachment(tableId, recordId, recordUU, trxName);
+        int idx = resolveEntryIndex(att, btText);
+        if (idx < 0) {
+            return null;
         }
 
-        String entryName = safe(att.getEntryName(idx));
+        String entryName = safeName(att.getEntryName(idx));
         // strip "<btText>:" (with optional space) to return the pure file name
         String base = entryName.replaceFirst("^([^:]+):\\s*", "");
         return StringUtils.defaultIfBlank(base, entryName);
     }
 
-   
+    public static byte[] getAttachmentEntryBytes(
+            int tableId, int recordId, String recordUU, String btText, String trxName) {
+        MAttachment att = loadAttachment(tableId, recordId, recordUU, trxName);
+        int idx = resolveEntryIndex(att, btText);
+        if (idx < 0) {
+            return null;
+        }
+        MAttachmentEntry entry = att.getEntry(idx);
+        return entry != null ? entry.getData() : null;
+    }
 
-    private static String safe(String s) { return s == null ? "" : s; }
+    private static MAttachment loadAttachment(int tableId, int recordId, String recordUU, String trxName) {
+        if (tableId <= 0 || (recordId <= 0 && Util.isEmpty(recordUU))) {
+            return null;
+        }
+        MAttachment att = MAttachment.get(Env.getCtx(), tableId, recordId, recordUU, trxName);
+        return (att == null || att.getEntryCount() == 0) ? null : att;
+    }
 
+    private static int resolveEntryIndex(MAttachment att, String btText) {
+        if (att == null) {
+            return -1;
+        }
+        // sanitize btText: trim and remove all '/'
+        String rawPrefix = sanitizePrefix(btText);
+        String want = rawPrefix.isEmpty() ? "" : (rawPrefix + ":");
+        int idx = findEntryIndexByPrefix(att, want);
+        if (idx < 0 && StringUtils.isNotBlank(btText)) {
+            return -1;
+        }
+        return idx < 0 ? 0 : idx; // fallback to first entry
+    }
 }
