@@ -2,6 +2,7 @@ package za.co.ntier.webform.sdr.viewmodel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.logging.Level;
 
 import org.adempiere.exceptions.AdempiereException;
@@ -23,6 +24,7 @@ import za.co.ntier.api.model.I_AD_User;
 import za.co.ntier.api.model.I_C_BPartner;
 import za.co.ntier.api.model.I_ZZOrgTrainingCommittee;
 import za.co.ntier.api.model.I_ZZOrganisationLinkage;
+import za.co.ntier.api.model.I_ZZPersonAddress;
 import za.co.ntier.api.model.MBPartner_New;
 import za.co.ntier.api.model.MUser_New;
 import za.co.ntier.api.model.X_ZZOrgTrainingCommittee;
@@ -40,6 +42,7 @@ import za.co.ntier.webform.sdr.component.bean.RowModel;
 import za.co.ntier.webform.sdr.component.bean.TableModel;
 import za.co.ntier.webform.sdr.component.bean.TableModel.CommandSetting;
 import za.co.ntier.webform.sdr.component.bean.TableModel.DaoManage;
+import za.co.ntier.webform.sdr.component.bean.TableModel.RowDbEventArgs;
 import za.co.ntier.webform.sdr.component.bean.TableModel.ViewType;
 import za.co.ntier.webform.sdr.component.bean.cell.IDCellModel;
 import za.co.ntier.webform.sdr.component.bean.cell.ListCellModel;
@@ -48,6 +51,7 @@ import za.co.ntier.webform.sdr.component.bean.column.ListColumnModel;
 import za.co.ntier.webform.sdr.component.tab.bean.NavTab;
 import za.co.ntier.webform.sdr.component.tab.bean.NavTabPanel;
 import za.co.ntier.webform.sdr.component.util.BuildFormUtil;
+import za.co.ntier.webform.sdr.component.util.OrgAddressLocationSync;
 
 public class MaintainOrganisationVM extends BaseAppVM {
 	private TableModel names;
@@ -139,6 +143,17 @@ public class MaintainOrganisationVM extends BaseAppVM {
 		});
 		
 		
+		// after the ZZPersonAddress row is saved, replace the BP location if the address changed
+		Function<RowDbEventArgs, Boolean> syncBpLocation = args -> {
+			if (args.isPOEven() && args.po() != null
+					&& I_ZZPersonAddress.Table_Name.equals(args.po().get_TableName())) {
+				OrgAddressLocationSync.syncToBpLocation(args.po(), args.trxName());
+			}
+			return true;
+		};
+		physicalAddress.setAfterSave(syncBpLocation);
+		postalAddress.setAfterSave(syncBpLocation);
+
 		addressDetailTab.getCompModel().add(physicalAddress);
 		//addressDetailTab.getCompModel().add(BuildFormUtil.getAddressControlComp(physicalAddress, postalAddress));
 		addressDetailTab.getCompModel().add(postalAddress);
@@ -179,14 +194,9 @@ public class MaintainOrganisationVM extends BaseAppVM {
 		// reload general detail
 		tmGeneralDetail.reloadDao();
 		
-		// reload address
-		PO savedPo = BuildFormUtil.getSavedAddress(orgPO.getC_BPartner_ID(), physicalAddress.getDataType(), false);
-		physicalAddress.getRow().setDataOneRow(savedPo);
-		physicalAddress.reloadDao();
-		
-		savedPo = BuildFormUtil.getSavedAddress(orgPO.getC_BPartner_ID(), postalAddress.getDataType(), false);
-		postalAddress.getRow().setDataOneRow(savedPo);
-		postalAddress.reloadDao();
+		// reload address - the BP location ("Business Address"/"Postal Address") is the master
+		loadAddressFromBpLocation(physicalAddress);
+		loadAddressFromBpLocation(postalAddress);
 		
 		// load TrainingCommittee
 		Query trainingCommitteeQuery = MTable.get(Env.getCtx(), I_ZZOrgTrainingCommittee.Table_Name)
@@ -199,6 +209,25 @@ public class MaintainOrganisationVM extends BaseAppVM {
 		
 	}
 	
+	/**
+	 * Show the BP's location of this type in the address block (falling back to the saved
+	 * ZZPersonAddress when the BP has none). The values are only placed on the PO in memory;
+	 * they are saved, and the BP location replaced if changed, when the form is saved.
+	 */
+	private void loadAddressFromBpLocation(TableModel addressModel) {
+		String addressType = addressModel.getDataType();
+		PO address = BuildFormUtil.getSavedAddress(orgPO.getC_BPartner_ID(), addressType, false);
+		boolean isNew = address == null;
+		if (isNew) {
+			X_ZZPersonAddress newAddress = BuildFormUtil.getNewAddress(addressType);
+			newAddress.setC_BPartner_ID(orgPO.getC_BPartner_ID());
+			address = newAddress;
+		}
+		boolean fromBp = OrgAddressLocationSync.applyBpLocation(orgPO.getC_BPartner_ID(), addressType, address);
+		addressModel.getRow().setDataOneRow(isNew && !fromBp ? null : address);
+		addressModel.reloadDao();
+	}
+
 	private void populateLegacyContactTitles(List<PO> contacts) {
 		if (contacts == null || contacts.isEmpty()) {
 			return;
