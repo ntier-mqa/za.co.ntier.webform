@@ -614,7 +614,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			return;
 		}
 		if (selectedDGProgramme == null) {
-			validationMessage = "Please choose a DG Programme.";
+			validationMessage = "Please choose an Intervention.";
 			return;
 		}
 

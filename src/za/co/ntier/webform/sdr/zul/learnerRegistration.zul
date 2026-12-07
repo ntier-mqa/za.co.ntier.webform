@@ -138,12 +138,12 @@
       <div sclass="grid-formview two-col" style="@load(vmLearner.enterQualificationRequired ? 'grid-template-columns: 1fr 1fr; margin-top: 15px;' : 'grid-template-columns: 1fr; margin-top: 15px;')">
         <div sclass="cell cellType1">
           <div sclass="cell-title">
-            <label sclass="label" value="DG Programme" />
+            <label sclass="label" value="Intervention" />
             <label sclass="required" value="*" />
           </div>
           <div sclass="cell-content cell-content15" style="display:flex; gap:6px; align-items:center;">
-            <textbox value="@load(vmLearner.selectedDGProgrammeTitle)" readonly="true" hflex="1" placeholder="Select DG Programme..." />
-            <button iconSclass="z-icon-search" onClick="@command('openDGProgrammeLookup')" sclass="z-button search-icon-btn" tooltiptext="Choose DG Programme" />
+            <textbox value="@load(vmLearner.selectedDGProgrammeTitle)" readonly="true" hflex="1" placeholder="Select Intervention..." />
+            <button iconSclass="z-icon-search" onClick="@command('openDGProgrammeLookup')" sclass="z-button search-icon-btn" tooltiptext="Choose Intervention" />
           </div>
         </div>
 
