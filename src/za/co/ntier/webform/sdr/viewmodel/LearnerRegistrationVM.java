@@ -608,6 +608,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			validationMessage = "Please enter an ID Number.";
 			return;
 		}
+		idNumber = idNumber.trim();
 		if (selectedIdType == null) {
 			validationMessage = "Please select an ID Type.";
 			return;
@@ -619,31 +620,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		if (IDCellModel.idTypeRSA_ID.equals(selectedIdType.getName())) {
 			try {
-				try {
-					RegistrationWindow.validateIdNo((org.zkoss.zul.Textbox) null, idNumber);
-				} catch (NoSuchMethodError nsme) {
-					boolean invoked = false;
-					for (java.lang.reflect.Method m : RegistrationWindow.class.getMethods()) {
-						if ("validateIdNo".equals(m.getName()) && m.getParameterCount() == 2) {
-							m.invoke(null, null, idNumber);
-							invoked = true;
-							break;
-						}
-					}
-					if (!invoked) {
-						log.warning("RegistrationWindow.validateIdNo method not found: " + nsme.getMessage());
-					}
-				}
-			} catch (java.lang.reflect.InvocationTargetException ite) {
-				Throwable cause = ite.getCause();
-				if (cause instanceof WrongValueException) {
-					validationMessage = cause.getMessage();
-					return;
-				}
+				RegistrationWindow.validateIdNo(null, idNumber);
 			} catch (WrongValueException e) {
 				validationMessage = e.getMessage();
 				return;
-			} catch (Exception ignored) {
 			}
 		}
 
@@ -697,65 +677,107 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		identityValidated = true;
 		showCreateNew = false;
 		validationMessage = "Creating new learner record. Please fill in all required fields.";
-		// Reset DAOs for new person
+		resetForNewLearner();
+
+		isNew = true;
+		setupPhase2Tabs();
+		populateDisabilityFromPerson();
+	}
+
+	/**
+	 * Clears all person/learner models and form tables so a brand new learner starts empty.
+	 */
+	private void resetForNewLearner() {
+		person = null;
+		learner = null;
+		draftRegistration = null;
+		targetChildPo = null;
 		daoManage.resetDao(X_ZZPerson.Table_Name);
 		daoManage.resetDao(X_ZZLearner.Table_Name);
+		registrationDao.resetDao(X_ZZLearnerDGProgramme.Table_Name);
 
+		if (firstNameCol != null) {
+			firstNameCol.setDefaultValue(null);
+		}
 		idNoCol.setDefaultValue(idNumber);
 		if (selectedIdType != null) {
 			alternateIDTypeCol.setDefaultValue(selectedIdType.getName(), MasterUtil.nameAlternateIdTypeCompare);
 		}
 		alternateIDTypeCol.setReadonly(true);
 		//idNoCol.setReadonly(true);
+		resetGeneralDetailIdentityDefaults();
+
+		reloadTableAndNotify(tmNames);
+		reloadTableAndNotify(tmGeneralDetail);
+		reloadTableAndNotify(tmContactDetail);
+		reloadTableAndNotify(tmEducationDetail);
 
 		if (tmGeneralDetail != null && tmGeneralDetail.getRow() != null) {
-			CellModel idCell = tmGeneralDetail.getRow().get(idNoCol);
+			RowModel generalRow = tmGeneralDetail.getRow();
+			CellModel idCell = generalRow.get(idNoCol);
 			if (idCell != null) {
 				idCell.setValue(idNumber);
 				BindUtils.postNotifyChange(null, null, idCell, "value");
 			}
 
 			@SuppressWarnings("unchecked")
-			ListCellModel<X_ZZ_AlternateIDType> altIdCell = (ListCellModel<X_ZZ_AlternateIDType>) tmGeneralDetail
-					.getRow().get(alternateIDTypeCol);
+			ListCellModel<X_ZZ_AlternateIDType> altIdCell = (ListCellModel<X_ZZ_AlternateIDType>) generalRow
+					.get(alternateIDTypeCol);
 			if (altIdCell != null && selectedIdType != null) {
-				altIdCell.getModel().clearSelection();
-				altIdCell.getModel().addToSelection(selectedIdType);
+				altIdCell.setValue(selectedIdType.getZZ_AlternateIDType_ID());
 				BindUtils.postNotifyChange(null, null, altIdCell, "selectedItem");
 				BindUtils.postNotifyChange(null, null, altIdCell, "value");
 			}
-			
-			if (idNumber != null && idNumber.trim().matches("\\d{13}"))
-			{
-				autoPopulateDobAndGender(idNumber, tmGeneralDetail.getRow());
+
+			boolean isRsaId = selectedIdType != null && IDCellModel.idTypeRSA_ID.equals(selectedIdType.getName());
+			if (isRsaId && idNumber != null && idNumber.trim().matches("\\d{13}")) {
+				autoPopulateDobAndGender(idNumber, generalRow);
 			}
+			BindUtils.postNotifyChange(null, null, generalRow, "*");
 		}
 
+		clearRowTable(tmPhysicalAddress);
+		clearRowTable(tmPostalAddress);
+		clearRowTable(tmParentDetails);
 		if (tmParentDetails != null && tmParentDetails.getRow() != null) {
-			tmParentDetails.getRow().setDataOneRow(null);
-			tmParentDetails.reloadDao();
 			updateParentFieldsReadonly(false);
 		}
-		if (tmPostSchoolEducation != null && tmPostSchoolEducation.getRow() != null) {
-			tmPostSchoolEducation.getRow().setDataOneRow(null);
-			tmPostSchoolEducation.reloadDao();
-		}
-		if (tmExperientialLearning != null && tmExperientialLearning.getRow() != null) {
-			tmExperientialLearning.getRow().setDataOneRow(null);
-			tmExperientialLearning.reloadDao();
-		}
-		if (tmContactableReference != null && tmContactableReference.getRow() != null) {
-			tmContactableReference.getRow().setDataOneRow(null);
-			tmContactableReference.reloadDao();
-		}
-		if (tmEmploymentHistory != null && tmEmploymentHistory.getRow() != null) {
-			tmEmploymentHistory.getRow().setDataOneRow(null);
-			tmEmploymentHistory.reloadDao();
-		}
+		clearRowTable(tmPostSchoolEducation);
+		clearRowTable(tmExperientialLearning);
+		clearRowTable(tmContactableReference);
+		clearRowTable(tmEmploymentHistory);
+	}
 
-		isNew = true;
-		setupPhase2Tabs();
-		populateDisabilityFromPerson();
+	private void resetGeneralDetailIdentityDefaults() {
+		if (dateOfBirthCol != null) {
+			dateOfBirthCol.setReadonly(false);
+		}
+		if (genderCol != null) {
+			genderCol.setReadonly(false);
+		}
+		if (tmGeneralDetail != null && tmGeneralDetail.getRow() != null && alternateIDTypeCol != null) {
+			CellModel altCell = tmGeneralDetail.getRow().get(alternateIDTypeCol);
+			if (altCell instanceof ListCellModel<?>) {
+				((ListCellModel<?>) altCell).resetDefaultValue();
+			}
+		}
+	}
+
+	private void reloadTableAndNotify(TableModel tableModel) {
+		if (tableModel != null) {
+			tableModel.reloadDao();
+			if (tableModel.getRow() != null) {
+				BindUtils.postNotifyChange(null, null, tableModel.getRow(), "*");
+			}
+		}
+	}
+
+	private void clearRowTable(TableModel tableModel) {
+		if (tableModel != null && tableModel.getRow() != null) {
+			tableModel.getRow().setDataOneRow(null);
+			tableModel.reloadDao();
+			BindUtils.postNotifyChange(null, null, tableModel.getRow(), "*");
+		}
 	}
 
 	private void loadForEdit() {
@@ -835,9 +857,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			daoManage.setDao(person);
 			learnerSaved = findLearnerForPerson(person.getZZPerson_ID(), null);
 
-			firstNameCol.setDefaultValue(person.getZZFirstName());
+			if (firstNameCol != null) {
+				firstNameCol.setDefaultValue(person.getZZFirstName());
+			}
 		} else {
 			daoManage.resetDao(X_ZZPerson.Table_Name);
+			if (firstNameCol != null) {
+				firstNameCol.setDefaultValue(null);
+			}
 		}
 
 		if (learnerSaved != null) {
@@ -845,6 +872,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		} else {
 			daoManage.resetDao(X_ZZLearner.Table_Name);
 		}
+
+		draftRegistration = null;
+		targetChildPo = null;
+		registrationDao.resetDao(X_ZZLearnerDGProgramme.Table_Name);
 
 		isNew = learnerSaved == null;
 		learner = learnerSaved;
@@ -860,21 +891,22 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	private void loadData() {
-		if (person != null)// don't reload when null to keep user input
-			tmNames.reloadDao();
+		resetGeneralDetailIdentityDefaults();
+		reloadTableAndNotify(tmNames);
 
-		if (learner != null)
+		if (mainTab != null && mainTab.getTabPanelModel() != null) {
 			mainTab.getTabPanelModel().forEach(tabModel -> {
 				tabModel.getCompModel().forEach(tableModel -> {
-					((TableModel) tableModel).reloadDao();
+					reloadTableAndNotify((TableModel) tableModel);
 				});
 			});
 
-		mainTab.getTabPanelModel().forEach(tabModel -> {
-			tabModel.getCompModel().forEach(tableModel -> {
-				((TableModel) tableModel).loadSavedData();
+			mainTab.getTabPanelModel().forEach(tabModel -> {
+				tabModel.getCompModel().forEach(tableModel -> {
+					((TableModel) tableModel).loadSavedData();
+				});
 			});
-		});
+		}
 		populateDisabilityFromPerson();
 	}
 
