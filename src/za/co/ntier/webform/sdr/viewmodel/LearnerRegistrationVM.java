@@ -347,6 +347,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	public static final String WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "1523fb8e-fc86-49b1-91de-0548b236d870";
 	public static final String EDP_PROGRAM_MASTER_DATA_UU = "9b11130d-5c4e-40e5-a7b4-d48ae146d17b";
 	public static final String TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "73228d96-0ec0-4d54-8012-18d890401bb0";
+	public static final String SRU_TVET_SUPPORT_ORG_UU = "8e694c0f-8b51-4469-9faa-ffaa4a1dc8fc";
 
 	public boolean isWorkplaceCoachProgramme() {
 		return isWorkplaceCoachProgramme(selectedDGProgramme);
@@ -3483,29 +3484,39 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		});
 	}
 
-	private boolean isLPOpsProgram(X_ZZ_Program_Master_Data prog) {
-		if (prog == null) return false;
+	private PO resolveProgramOrg(X_ZZ_Program_Master_Data prog) {
+		if (prog == null) return null;
 		int orgId = prog.getAD_Org_ID();
-		if (orgId <= 0) return false;
+		if (orgId <= 0) return null;
 		try {
 			MOrg org = MOrg.get(Env.getCtx(), orgId);
-			if (org == null) {
-				PO po = MTable.get(Env.getCtx(), MOrg.Table_Name)
-						.createQuery(MOrg.COLUMNNAME_AD_Org_ID + " = ?", null)
-						.setParameters(orgId)
-						.first();
-				if (po instanceof MOrg) {
-					org = (MOrg) po;
-				} else if (po != null) {
-					String name = po.get_ValueAsString(MOrg.COLUMNNAME_Name);
-					String val = po.get_ValueAsString(MOrg.COLUMNNAME_Value);
-					return isLPOpsString(name) || isLPOpsString(val);
-				}
-			}
 			if (org != null) {
-				return isLPOpsString(org.getName()) || isLPOpsString(org.getValue());
+				return org;
 			}
+			return MTable.get(Env.getCtx(), MOrg.Table_Name)
+					.createQuery(MOrg.COLUMNNAME_AD_Org_ID + " = ?", null)
+					.setParameters(orgId)
+					.first();
 		} catch (Exception ignored) {
+		}
+		return null;
+	}
+
+	private boolean isSruTvetSupportProgram(X_ZZ_Program_Master_Data prog) {
+		PO org = resolveProgramOrg(prog);
+		return org != null && SRU_TVET_SUPPORT_ORG_UU.equalsIgnoreCase(org.get_ValueAsString(MOrg.COLUMNNAME_AD_Org_UU));
+	}
+
+	private boolean isLPOpsProgram(X_ZZ_Program_Master_Data prog) {
+		PO org = resolveProgramOrg(prog);
+		if (org instanceof MOrg) {
+			MOrg mOrg = (MOrg) org;
+			return isLPOpsString(mOrg.getName()) || isLPOpsString(mOrg.getValue());
+		}
+		if (org != null) {
+			String name = org.get_ValueAsString(MOrg.COLUMNNAME_Name);
+			String val = org.get_ValueAsString(MOrg.COLUMNNAME_Value);
+			return isLPOpsString(name) || isLPOpsString(val);
 		}
 		return false;
 	}
@@ -5208,6 +5219,13 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		dg.setZZ_DocStatus(isSubmitting()
 				? X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Created
 				: X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Draft);
+		X_ZZ_Program_Master_Data dgProgram = selectedDGProgramme;
+		if (dgProgram == null && dg.getZZ_Program_Master_Data_ID() > 0) {
+			dgProgram = new X_ZZ_Program_Master_Data(Env.getCtx(), dg.getZZ_Program_Master_Data_ID(), trxName);
+		}
+		if (isSubmitting() && isSruTvetSupportProgram(dgProgram)) {
+			dg.setZZ_DocAction(X_ZZ_Program_Master_Data.ZZ_DOCACTION_Register);
+		}
 		if (dg.get_ColumnIndex("ZZ_IsDisability") >= 0) {
 			safeSetPOValue(dg, "ZZ_IsDisability", isDisabilitySelected());
 		}
