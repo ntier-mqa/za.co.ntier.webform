@@ -2575,8 +2575,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		// Row 2 - Left: Quality Assuring SETA (Required) - Dropdown from ZZ_SETA_Master saved in ZZ_SETA_Master_ID
 		List<KeyNamePair> setaList = getSetaMasterList();
-		String setaTitle = getColLabel(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SETA_Master_ID,
-				getColLabel(X_ZZLearnerSkillsProgramme.Table_Name, X_ZZLearnerSkillsProgramme.COLUMNNAME_ZZSeta, "Quality Assuring SETA"));
+		String setaTitle = "SETA";
 		ListColumnModel<KeyNamePair> colSeta = ListCellModel.getListColumnModel(
 				setaTitle,
 				X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SETA_Master_ID,
