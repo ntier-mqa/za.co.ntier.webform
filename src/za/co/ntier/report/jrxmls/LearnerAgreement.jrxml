@@ -3195,12 +3195,12 @@ Programme Agreements:]]></text>
 			</staticText>
 			<line>
 				<reportElement x="195" y="40" width="160" height="1" uuid="37f8ccb4-f9d5-444b-905e-654527ad4852">
-					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) && $P{AgreementData}.get("ProviderName") != null && !((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 			</line>
 			<staticText>
 				<reportElement x="195" y="42" width="160" height="15" uuid="a692a1fd-bfc7-436d-872d-2eaa9af6f03c">
-					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) && $P{AgreementData}.get("ProviderName") != null && !((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9" isBold="true"/>
@@ -3209,12 +3209,12 @@ Programme Agreements:]]></text>
 			</staticText>
 			<line>
 				<reportElement x="385" y="40" width="160" height="1" uuid="4af2d3e8-b410-4a15-8fce-c5045d37f77b">
-					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) && $P{AgreementData}.get("ProviderName") != null && !((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 			</line>
 			<staticText>
 				<reportElement x="385" y="42" width="160" height="15" uuid="e0f1ad54-5a30-4249-9ff0-6fa25863e87c">
-					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!"Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) && $P{AgreementData}.get("ProviderName") != null && !((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9" isBold="true"/>
@@ -3223,12 +3223,12 @@ Programme Agreements:]]></text>
 			</staticText>
 			<line>
 				<reportElement x="385" y="40" width="160" height="1" uuid="9b64626c-a665-4a52-9ac6-1f39154b9115">
-					<printWhenExpression><![CDATA["Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA["Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) || $P{AgreementData}.get("ProviderName") == null || ((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 			</line>
 			<staticText>
 				<reportElement x="385" y="42" width="160" height="15" uuid="a692a1fd-bfc7-436d-872d-2eaa9af6f03d">
-					<printWhenExpression><![CDATA["Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC))]]></printWhenExpression>
+					<printWhenExpression><![CDATA["Y".equals($P{AgreementData}.get(LearnerAgreementData.IS_LP_STRATEGIC)) || $P{AgreementData}.get("ProviderName") == null || ((String)$P{AgreementData}.get("ProviderName")).trim().isEmpty()]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9" isBold="true"/>

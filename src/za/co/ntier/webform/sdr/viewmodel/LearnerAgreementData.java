@@ -409,27 +409,35 @@ public final class LearnerAgreementData
 				}
 			}
 		}
+		int empId = id(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID));
 		int instId = id(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID));
-		if (instId > 0) {
+		if (empId > 0) {
+			party(data, "Employer", empId);
+			partyDetails(	data, registration, "Employer", I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID,
+							I_ZZLearnerDGProgramme.COLUMNNAME_ZZWAContact_ID, I_ZZLearnerDGProgramme.COLUMNNAME_ZZWALevy);
+		} else if (instId > 0) {
 			X_ZZ_Institution inst = new X_ZZ_Institution(Env.getCtx(), instId, null);
 			data.put("Employer" + SUFFIX_LEAD, "Yes");
 			data.put("Employer" + LearnerAgreementData.SUFFIX_NAME, inst.getName());
+		}
+		if (empId > 0 || instId > 0) {
 			String contactPerson = first(text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactPerson)),
 					text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactPerson)));
 			if (!contactPerson.isBlank()) {
-				data.put("Employer" + LearnerAgreementData.SUFFIX_CONTACT, contactPerson);
+				data.put("Employer" + LearnerAgreementData.SUFFIX_CONTACT,
+						first(data.get("Employer" + LearnerAgreementData.SUFFIX_CONTACT), contactPerson));
 			}
 			String contactEmail = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactEmail));
 			if (!contactEmail.isBlank()) {
-				data.put("Employer" + LearnerAgreementData.SUFFIX_EMAIL, contactEmail);
+				data.put("Employer" + LearnerAgreementData.SUFFIX_EMAIL,
+						first(data.get("Employer" + LearnerAgreementData.SUFFIX_EMAIL), contactEmail));
 			}
 			String contactPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactNo));
 			String altPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactNumber));
-			putContactNumbers(data, "Employer", contactPhone, altPhone, "", "");
-		} else {
-			party(data, "Employer", id(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID)));
-			partyDetails(	data, registration, "Employer", I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID,
-							I_ZZLearnerDGProgramme.COLUMNNAME_ZZWAContact_ID, I_ZZLearnerDGProgramme.COLUMNNAME_ZZWALevy);
+			if (!contactPhone.isBlank() || !altPhone.isBlank()) {
+				putContactNumbers(data, "Employer", contactPhone, altPhone,
+						data.get("EmployerTel"), data.get("EmployerCell"));
+			}
 		}
 		party(data, "Provider", id(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID)));
 		partyDetails(	data, registration, "Provider", I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID,
@@ -747,8 +755,11 @@ public final class LearnerAgreementData
 		else if (qualification instanceof I_ZZ_Institution_Qualifications)
 		{
 			I_ZZ_Institution_Qualifications selected = (I_ZZ_Institution_Qualifications) qualification;
-			title = selected.getName();
 			saqaId = selected.getSaqa_Code();
+			String qName = selected.getName();
+			title = (saqaId != null && !saqaId.isBlank() && qName != null && !qName.isBlank())
+					? saqaId + " - " + qName
+					: first(qName, saqaId);
 		}
 		data.put(QUALIFICATION_TITLE, first(title, programmeTitle));
 		data.put(SAQA_ID, first(saqaId, ""));
