@@ -26,7 +26,7 @@
             <!-- required mark -->
             <label
               sclass="required" value="*"
-              visible="@init(( vmRowRender.showFieldTitle(vmRowRender.row[col]) and col.mandatory and vmRowRender.row[col].cellType ne CellModel.BTUPLOAD_CELL ))" />
+              visible="@load(( vmRowRender.showFieldTitle(vmRowRender.row[col]) and col.mandatory and vmRowRender.row[col].cellType ne CellModel.BTUPLOAD_CELL ))" />
               
           </div>
 		  <!-- description -->

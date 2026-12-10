@@ -686,7 +686,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	/**
-	 * Clears all person/learner models and form tables so a brand new learner starts empty.
+	 * Clears all person/learner models and form tables so a brand new learner
+	 * starts empty.
 	 */
 	private void resetForNewLearner() {
 		person = null;
@@ -1526,7 +1527,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			return null;
 		}
 
-		// Serialize registrations for the same learner, even if there is no registration row to lock yet.
+		// Serialize registrations for the same learner, even if there is no
+		// registration row to lock yet.
 		boolean learnerExists = new Query(Env.getCtx(), X_ZZLearner.Table_Name,
 				X_ZZLearner.COLUMNNAME_ZZLearner_ID + " = ?", trxName)
 				.setParameters(learnerId)
@@ -1680,43 +1682,45 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		parentPersonCol.setEventHandle((event, cellModel) -> {
 			showInfoPanel(
-				InfoPanelPara.getInstance(X_ZZPerson.Table_Name, X_ZZPerson.COLUMNNAME_ZZPerson_ID),
-				(obj, infoPanel) -> {
-					Object[] objs = (Object[]) obj;
-					if (objs == null || objs.length == 0 || objs[0] == null) {
-						return;
-					}
-					int personId = objs[0] instanceof Number ? ((Number) objs[0]).intValue() : Integer.parseInt(objs[0].toString());
-					X_ZZPerson selected = new X_ZZPerson(Env.getCtx(), personId, null);
-					cellModel.setValue(selected);
-					RowModel rm = cellModel.getRowModel();
-					if (rm.get(parentFirstNameCol) != null) {
-						rm.get(parentFirstNameCol).setValue(selected.getZZFirstName());
-						BindUtils.postNotifyChange(null, null, rm.get(parentFirstNameCol), "value");
-					}
-					if (rm.get(parentMiddleNameCol) != null) {
-						rm.get(parentMiddleNameCol).setValue(selected.getZZMiddleName());
-						BindUtils.postNotifyChange(null, null, rm.get(parentMiddleNameCol), "value");
-					}
-					if (rm.get(parentSurnameCol) != null) {
-						rm.get(parentSurnameCol).setValue(selected.getSurname());
-						BindUtils.postNotifyChange(null, null, rm.get(parentSurnameCol), "value");
-					}
-					if (rm.get(parentTitleCol) != null) {
-						String title = selected.getZZLkpTitle();
-						if (title != null && !title.isBlank()) {
-							ValueNamePair titlePair = MasterUtil.getLkpTitleLists().stream()
-									.filter(p -> p.getValue().equalsIgnoreCase(title) || p.getName().equalsIgnoreCase(title))
-									.findFirst().orElse(null);
-							if (titlePair != null) {
-								rm.get(parentTitleCol).setValue(titlePair);
-								BindUtils.postNotifyChange(null, null, rm.get(parentTitleCol), "value");
-								BindUtils.postNotifyChange(null, null, rm.get(parentTitleCol), "selectedItem");
+					InfoPanelPara.getInstance(X_ZZPerson.Table_Name, X_ZZPerson.COLUMNNAME_ZZPerson_ID),
+					(obj, infoPanel) -> {
+						Object[] objs = (Object[]) obj;
+						if (objs == null || objs.length == 0 || objs[0] == null) {
+							return;
+						}
+						int personId = objs[0] instanceof Number ? ((Number) objs[0]).intValue()
+								: Integer.parseInt(objs[0].toString());
+						X_ZZPerson selected = new X_ZZPerson(Env.getCtx(), personId, null);
+						cellModel.setValue(selected);
+						RowModel rm = cellModel.getRowModel();
+						if (rm.get(parentFirstNameCol) != null) {
+							rm.get(parentFirstNameCol).setValue(selected.getZZFirstName());
+							BindUtils.postNotifyChange(null, null, rm.get(parentFirstNameCol), "value");
+						}
+						if (rm.get(parentMiddleNameCol) != null) {
+							rm.get(parentMiddleNameCol).setValue(selected.getZZMiddleName());
+							BindUtils.postNotifyChange(null, null, rm.get(parentMiddleNameCol), "value");
+						}
+						if (rm.get(parentSurnameCol) != null) {
+							rm.get(parentSurnameCol).setValue(selected.getSurname());
+							BindUtils.postNotifyChange(null, null, rm.get(parentSurnameCol), "value");
+						}
+						if (rm.get(parentTitleCol) != null) {
+							String title = selected.getZZLkpTitle();
+							if (title != null && !title.isBlank()) {
+								ValueNamePair titlePair = MasterUtil.getLkpTitleLists().stream()
+										.filter(p -> p.getValue().equalsIgnoreCase(title)
+												|| p.getName().equalsIgnoreCase(title))
+										.findFirst().orElse(null);
+								if (titlePair != null) {
+									rm.get(parentTitleCol).setValue(titlePair);
+									BindUtils.postNotifyChange(null, null, rm.get(parentTitleCol), "value");
+									BindUtils.postNotifyChange(null, null, rm.get(parentTitleCol), "selectedItem");
+								}
 							}
 						}
-					}
-					updateParentFieldsReadonly(true);
-				});
+						updateParentFieldsReadonly(true);
+					});
 		});
 
 		parentPersonCol.setDisplayAdaptHandle(value -> {
@@ -2022,22 +2026,23 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		linkedOfoCodeCol.setEventHandle((event, cellModel) -> {
 			showInfoPanel(
-				InfoPanelPara.getInstance("ZZ_Occupations_Ref", "ZZ_Occupations_Ref_ID"),
-				(obj, infoPanel) -> {
-					Object[] objs = (Object[]) obj;
-					if (objs == null || objs.length == 0 || objs[0] == null) {
-						return;
-					}
-					int occId = objs[0] instanceof Number ? ((Number) objs[0]).intValue() : Integer.parseInt(objs[0].toString());
-					PO occ = MTable.get(Env.getCtx(), "ZZ_Occupations_Ref").getPO(occId, null);
-					if (occ != null) {
-						cellModel.setValue(occ);
-						RowModel rm = cellModel.getRowModel();
-						if (rm.get(linkedOfoDescCol) != null) {
-							rm.get(linkedOfoDescCol).setValue(occ.get_ValueAsString("Name"));
+					InfoPanelPara.getInstance("ZZ_Occupations_Ref", "ZZ_Occupations_Ref_ID"),
+					(obj, infoPanel) -> {
+						Object[] objs = (Object[]) obj;
+						if (objs == null || objs.length == 0 || objs[0] == null) {
+							return;
 						}
-					}
-				});
+						int occId = objs[0] instanceof Number ? ((Number) objs[0]).intValue()
+								: Integer.parseInt(objs[0].toString());
+						PO occ = MTable.get(Env.getCtx(), "ZZ_Occupations_Ref").getPO(occId, null);
+						if (occ != null) {
+							cellModel.setValue(occ);
+							RowModel rm = cellModel.getRowModel();
+							if (rm.get(linkedOfoDescCol) != null) {
+								rm.get(linkedOfoDescCol).setValue(occ.get_ValueAsString("Name"));
+							}
+						}
+					});
 		});
 
 		linkedOfoCodeCol.setDisplayAdaptHandle(value -> {
@@ -2505,11 +2510,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		List<ColumnModel> cols = new ArrayList<>();
 		String learnerTable = X_ZZLearnerDGProgramme.Table_Name;
 
-		List<ValueNamePair> yesNoOptions = List.of(
-				new ValueNamePair("Y", "Yes"),
-				new ValueNamePair("N", "No"));
-
-		// Row 1 - Left: Financial Year (Required) - Dropdown loaded directly from C_Year
+		// Row 1 - Left: Financial Year (Required) - Dropdown loaded directly from
+		// C_Year
 		List<KeyNamePair> yearPairs = new ArrayList<>();
 		String yearSql = "SELECT " + MYear.COLUMNNAME_C_Year_ID + ", "
 				+ MYear.COLUMNNAME_FiscalYear + ", "
@@ -2574,7 +2576,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		colProgrammeType.setzClass(ValueNamePair.class).required();
 		colProgrammeType.setTableName("");
 
-		// Row 2 - Left: Quality Assuring SETA (Required) - Dropdown from ZZ_SETA_Master saved in ZZ_SETA_Master_ID
+		// Row 2 - Left: Quality Assuring SETA (Required) - Dropdown from ZZ_SETA_Master
+		// saved in ZZ_SETA_Master_ID
 		List<KeyNamePair> setaList = getSetaMasterList();
 		String setaTitle = "SETA";
 		ListColumnModel<KeyNamePair> colSeta = ListCellModel.getListColumnModel(
@@ -2592,73 +2595,88 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		colAgent.setTableName(learnerTable);
 		colAgent.setBtText("");
 
-		// Row 3 - Left: Lead Provider (Search cell: C_BPartner where ZZ_Is_SDP = 'Y') - Mandatory if MQA, Optional if Non MQA
+		// Row 3 - Left: SDP (only visible & mandatory when Program Type is MQA Skills
+		// Programme)
 		ValueAdaptColumnModel colLeadSdp = ValueAdaptCellModel.getValueAdaptColumnModel(
 				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID),
 				X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID, CellModel.SEARCH_CELL);
 		colLeadSdp.setTableName(learnerTable);
 		colLeadSdp.setBtText("");
 
-		// Row 3 - Right: Lead Employer (Search cell: C_BPartner)
+		// Row 3 - Left (alt): Service Provider / Agent's Name (visible when Program
+		// Type is Non MQA Skills Programme)
+		String spTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
+		if (spTitle == null || spTitle.isBlank()) {
+			spTitle = "Service Provider";
+		}
+		ColumnModel colServiceProvider = CellModel.getColModelForText(
+				spTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
+		colServiceProvider.setTableName(learnerTable);
+
+		// Row 3 - Right: Employer (Optional)
 		ValueAdaptColumnModel colLeadEmployer = ValueAdaptCellModel.getValueAdaptColumnModel(
 				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID),
 				X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID, CellModel.SEARCH_CELL);
-		colLeadEmployer.setTableName(learnerTable).required();
+		colLeadEmployer.setTableName(learnerTable);
 		colLeadEmployer.setBtText("");
 
-		// Row 4 - Left: Lead Provider Skills Levy
-		ListColumnModel<ValueNamePair> colLeadSdpLevy = ListCellModel.getListColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZLeadSDProviderLevy),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZLeadSDProviderLevy, yesNoOptions, ValueNamePair::getName, ValueNamePair::getValue);
-		colLeadSdpLevy.setzClass(ValueNamePair.class);
-		colLeadSdpLevy.setTableName(learnerTable);
+		// Service Provider detail fields (visible only when Service Provider shows, all
+		// optional)
+		String spRegNoTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo);
+		if (spRegNoTitle == null || spRegNoTitle.isBlank()) {
+			spRegNoTitle = "Company Registration No.";
+		}
+		ColumnModel colSpRegNo = CellModel.getColModelForText(
+				spRegNoTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo);
+		colSpRegNo.setTableName(learnerTable);
 
-		// Row 4 - Right: Lead Employer Skills Levy
-		ListColumnModel<ValueNamePair> colLeadEmployerLevy = ListCellModel.getListColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZWALevy),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZWALevy, yesNoOptions, ValueNamePair::getName, ValueNamePair::getValue);
-		colLeadEmployerLevy.setzClass(ValueNamePair.class);
-		colLeadEmployerLevy.setTableName(learnerTable);
+		String spContactPersonTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson);
+		if (spContactPersonTitle == null || spContactPersonTitle.isBlank()) {
+			spContactPersonTitle = "Contact Person";
+		}
+		ColumnModel colSpContactPerson = CellModel.getColModelForText(
+				spContactPersonTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson);
+		colSpContactPerson.setTableName(learnerTable);
 
-		// Row 5 - Left: Secondary Provider (Optional)
-		ValueAdaptColumnModel colSecondarySdp = ValueAdaptCellModel.getValueAdaptColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondarySDProvider_ID),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondarySDProvider_ID, CellModel.SEARCH_CELL);
-		colSecondarySdp.setTableName(learnerTable);
-		colSecondarySdp.setBtText("");
+		String spContactNoTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo);
+		if (spContactNoTitle == null || spContactNoTitle.isBlank()) {
+			spContactNoTitle = "Contact No.";
+		}
+		ColumnModel colSpContactNo = CellModel.getColModelForPhone(
+				spContactNoTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo);
+		colSpContactNo.setTableName(learnerTable);
 
-		// Row 5 - Right: Secondary Employer (Optional)
-		ValueAdaptColumnModel colSecondaryEmployer = ValueAdaptCellModel.getValueAdaptColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondaryWA_ID),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondaryWA_ID, CellModel.SEARCH_CELL);
-		colSecondaryEmployer.setTableName(learnerTable);
-		colSecondaryEmployer.setBtText("");
+		String spEmailTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email);
+		if (spEmailTitle == null || spEmailTitle.isBlank()) {
+			spEmailTitle = "Email";
+		}
+		ColumnModel colSpEmail = CellModel.getColModelForEmail(
+				spEmailTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email);
+		colSpEmail.setTableName(learnerTable);
 
-		// Row 6 - Left: Secondary Provider Skills Levy
-		ListColumnModel<ValueNamePair> colSecondarySdpLevy = ListCellModel.getListColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondarySDProviderLevy),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondarySDProviderLevy, yesNoOptions, ValueNamePair::getName, ValueNamePair::getValue);
-		colSecondarySdpLevy.setzClass(ValueNamePair.class);
-		colSecondarySdpLevy.setTableName(learnerTable);
-
-		// Row 6 - Right: Secondary Employer Skills Levy
-		ListColumnModel<ValueNamePair> colSecondaryEmployerLevy = ListCellModel.getListColumnModel(
-				MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondaryWALevy),
-				X_ZZLearnerDGProgramme.COLUMNNAME_ZZSecondaryWALevy, yesNoOptions, ValueNamePair::getName, ValueNamePair::getValue);
-		colSecondaryEmployerLevy.setzClass(ValueNamePair.class);
-		colSecondaryEmployerLevy.setTableName(learnerTable);
-
-		// Row 7 - Left: Skills Programme (Required)
-		String skillsTitle = getColLabel(X_ZZSkillsProgramme.Table_Name, X_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, "Skills Programme");
+		// Skills Programme (Required)
+		String skillsTitle = getColLabel(X_ZZSkillsProgramme.Table_Name,
+				X_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, "Skills Programme");
 		ValueAdaptColumnModel colSkillsProgramme = ValueAdaptCellModel.getValueAdaptColumnModel(
 				skillsTitle,
 				"ZZSkillsProgramme_ID", CellModel.SEARCH_CELL);
 		colSkillsProgramme.setTableName("").required();
 		colSkillsProgramme.setBtText("");
 
-		// Row 7 - Right: Spacer to balance row 7
-		ColumnModel colSpacer = CellModel.getColModelForLabel("", null);
-		colSpacer.setShowTitle(false);
+		// Next to Skills Programme: Programme Description
+		String progDescTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription);
+		if (progDescTitle == null || progDescTitle.isBlank()) {
+			progDescTitle = "Programme Description";
+		}
+		ColumnModel colProgrammeDescription = CellModel.getColModelForText(
+				progDescTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription);
+		colProgrammeDescription.setTableName(learnerTable);
 
 		// Row 8 - Left: Commencement Date (Required)
 		ColumnModel startDateCol = editableDate(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZCommencementDate).required();
@@ -2688,32 +2706,28 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				+ MBPartner.Table_Name + ".ZZ_Is_SDP = 'Y'";
 		String empWhere = MBPartner.Table_Name + "." + MBPartner.COLUMNNAME_IsActive + " = 'Y'";
 		configureBPartnerSearch(colLeadSdp, sdpWhere, null);
-		configureBPartnerSearch(colSecondarySdp, sdpWhere, null);
 		configureBPartnerSearch(colLeadEmployer, empWhere, null);
-		configureBPartnerSearch(colSecondaryEmployer, empWhere, null);
 
 		// Add columns in alternating 2-column order:
 		// Row 1: Financial Year | Programme Type
 		cols.add(colFinancialYear);
 		cols.add(colProgrammeType);
-		// Row 2: Quality Assuring SETA | Agent
+		// Row 2: SETA | Agent
 		cols.add(colSeta);
 		cols.add(colAgent);
-		// Row 3: Lead Provider | Lead Employer
+		// Row 3: SDP (MQA) / Service Provider (Non MQA) | Employer
 		cols.add(colLeadSdp);
+		cols.add(colServiceProvider);
 		cols.add(colLeadEmployer);
-		// Row 4: Lead Provider Skills Levy | Lead Employer Skills Levy
-		cols.add(colLeadSdpLevy);
-		cols.add(colLeadEmployerLevy);
-		// Row 5: Secondary Provider | Secondary Employer
-		cols.add(colSecondarySdp);
-		cols.add(colSecondaryEmployer);
-		// Row 6: Secondary Provider Skills Levy | Secondary Employer Skills Levy
-		cols.add(colSecondarySdpLevy);
-		cols.add(colSecondaryEmployerLevy);
-		// Row 7: Skills Programme | Spacer
+		// Rows 4-5 (visible only when Service Provider shows): Company Reg No | Contact
+		// Person, Contact No | Email
+		cols.add(colSpRegNo);
+		cols.add(colSpContactPerson);
+		cols.add(colSpContactNo);
+		cols.add(colSpEmail);
+		// Row 6: Skills Programme | Programme Description
 		cols.add(colSkillsProgramme);
-		cols.add(colSpacer);
+		cols.add(colProgrammeDescription);
 		// Row 8: Commencement Date | Envisaged Completion Date
 		cols.add(startDateCol);
 		cols.add(endDateCol);
@@ -2751,19 +2765,57 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		} else if (isMqa) {
 			colLeadSdp.setMandatory(true);
 			colAgent.setMandatory(false);
+		} else {
+			colLeadSdp.setMandatory(false);
 		}
+		BindUtils.postNotifyChange(null, null, colAgent, "mandatory");
+		BindUtils.postNotifyChange(null, null, colLeadSdp, "mandatory");
 		if (cellModel.getRowModel() != null) {
-			CellModel agentCell = cellModel.getRowModel().get(colAgent);
+			RowModel row = cellModel.getRowModel();
+			CellModel agentCell = row.get(colAgent);
 			if (agentCell != null) {
 				agentCell.resetValidate();
 				BindUtils.postNotifyChange(null, null, agentCell, "validState");
 				BindUtils.postNotifyChange(null, null, agentCell, "message");
 			}
-			CellModel leadSdpCell = cellModel.getRowModel().get(colLeadSdp);
+			CellModel leadSdpCell = row.get(colLeadSdp);
 			if (leadSdpCell != null) {
+				leadSdpCell.setVisible(isMqa);
+				if (!isMqa) {
+					leadSdpCell.setValue(null);
+					BindUtils.postNotifyChange(null, null, leadSdpCell, "value");
+					BindUtils.postNotifyChange(null, null, leadSdpCell, "displayValue");
+				}
 				leadSdpCell.resetValidate();
+				BindUtils.postNotifyChange(null, null, leadSdpCell, "visible");
 				BindUtils.postNotifyChange(null, null, leadSdpCell, "validState");
 				BindUtils.postNotifyChange(null, null, leadSdpCell, "message");
+			}
+			for (Map.Entry<ColumnModel, CellModel> entry : row.entrySet()) {
+				ColumnModel col = entry.getKey();
+				String prop = col.getDaoPropertyName();
+				if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider.equals(prop)
+						|| I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo.equals(prop)
+						|| I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson.equals(prop)
+						|| I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo.equals(prop)
+						|| I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email.equals(prop)) {
+					if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider.equals(prop)) {
+						col.setMandatory(isNonMqa);
+						BindUtils.postNotifyChange(null, null, col, "mandatory");
+					}
+					CellModel spCell = entry.getValue();
+					if (spCell != null) {
+						spCell.setVisible(isNonMqa);
+						if (!isNonMqa) {
+							spCell.setValue(null);
+							BindUtils.postNotifyChange(null, null, spCell, "value");
+						}
+						spCell.resetValidate();
+						BindUtils.postNotifyChange(null, null, spCell, "visible");
+						BindUtils.postNotifyChange(null, null, spCell, "validState");
+						BindUtils.postNotifyChange(null, null, spCell, "message");
+					}
+				}
 			}
 		}
 		BindUtils.postNotifyChange(null, null, colAgent, "mandatory");
@@ -3145,7 +3197,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			cols.add(colFundingYear);
 		}
 
-		// If only one of Qualification or Funding Year is shown, add an empty placeholder to keep the 2-col row balanced
+		// If only one of Qualification or Funding Year is shown, add an empty
+		// placeholder to keep the 2-col row balanced
 		if (showQual ^ showFundYear) {
 			ColumnModel colSpacer = CellModel.getColModelForLabel("", null);
 			cols.add(colSpacer);
@@ -3162,16 +3215,38 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		configureFixedDurationDates(startDateCol, endDateCol);
 		cols.add(endDateCol);
 
-		// 5. Employer / Employer (Institution) (Required)
+		// 5. Institution (when Institution program) + Employer + Levy Number
 		boolean isInst = isInstitutionProgram(selectedDGProgramme);
-		String empCol = isInst ? I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID : X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID;
-		String empTitle = isInst ? "Employer (Institution)" : MasterUtil.getNameOfColTranslated(learnerTable, X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID);
+		if (isInst) {
+			String instTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+					I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID);
+			if (instTitle == null || instTitle.isBlank()) {
+				instTitle = "Institution";
+			}
+			ValueAdaptColumnModel colInstitution = ValueAdaptCellModel.getValueAdaptColumnModel(
+					instTitle,
+					I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Institution_ID, CellModel.SEARCH_CELL);
+			colInstitution.setTableName(learnerTable).required();
+			colInstitution.setBtText("");
+			configureSimpleInstitutionSearch(colInstitution);
+			cols.add(colInstitution);
+		}
+
+		String empTitle = MasterUtil.getNameOfColTranslated(learnerTable,
+				X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID);
+		if (empTitle == null || empTitle.isBlank()) {
+			empTitle = "Employer";
+		}
 		ValueAdaptColumnModel colEmployer = ValueAdaptCellModel.getValueAdaptColumnModel(
 				empTitle,
-				empCol, CellModel.SEARCH_CELL);
+				X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID, CellModel.SEARCH_CELL);
 		colEmployer.setTableName(learnerTable).required();
 		colEmployer.setBtText("");
 		cols.add(colEmployer);
+
+		ColumnModel colEmployerLevyNo = CellModel.getColModelForText("Levy Number", "ZZ_EmployerLevyNo");
+		colEmployerLevyNo.setTableName("");
+		cols.add(colEmployerLevyNo);
 
 		// 6. Employer Contact Person (Required)
 		ColumnModel colEmpContactPerson = CellModel.getColModelForText(
@@ -3208,12 +3283,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		colAltContactNumber.setTableName(learnerTable);
 		cols.add(colAltContactNumber);
 
-		// Wire search handler for Employer / Institution
-		if (isInst) {
-			configureSimpleInstitutionSearch(colEmployer);
-		} else {
-			configureSimpleEmployerSearch(colEmployer, colEmpContactPerson, colEmpContactNumber, colEmpContactEmail);
-		}
+		// Wire search handler for Employer
+		configureSimpleEmployerSearch(colEmployer, colEmployerLevyNo, colEmpContactPerson, colEmpContactNumber,
+				colEmpContactEmail);
 
 		appendContractOfEmploymentColumns(cols, learnerTable);
 
@@ -3321,6 +3393,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	private void configureSimpleEmployerSearch(ValueAdaptColumnModel colEmployer,
+			ColumnModel colLevyNo,
 			ColumnModel colContactPerson, ColumnModel colContactNumber, ColumnModel colContactEmail) {
 		String empWhere = MBPartner.Table_Name + "." + MBPartner.COLUMNNAME_IsActive + " = 'Y'";
 		colEmployer.setDisplayAdaptHandle(value -> {
@@ -3371,6 +3444,15 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				cellModel.resetValidate();
 
 				if (cellModel.getRowModel() != null) {
+					if (colLevyNo != null) {
+						CellModel levyCell = cellModel.getRowModel().get(colLevyNo);
+						if (levyCell != null) {
+							String sdl = bp.getValue();
+							levyCell.setValue(sdl != null ? sdl : "");
+							levyCell.resetValidate();
+							BindUtils.postNotifyChange(null, null, levyCell, "value");
+						}
+					}
 					String userWhere = MUser.Table_Name + "." + MUser.COLUMNNAME_C_BPartner_ID + " = ? AND "
 							+ MUser.Table_Name + "." + MUser.COLUMNNAME_IsActive + " = 'Y'";
 					PO adUser = MTable.get(Env.getCtx(), MUser.Table_Name)
@@ -4038,6 +4120,21 @@ public class LearnerRegistrationVM extends BaseAppVM {
 							cell.setValue("N");
 						}
 					}
+				} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo.equals(prop)) {
+					if (dg == null || dg.getZZ_SP_ContactNo() == null
+							|| dg.getZZ_SP_ContactNo().compareTo(BigDecimal.ZERO) == 0) {
+						cell.setValue(null);
+					} else {
+						cell.setValue(dg.getZZ_SP_ContactNo().toPlainString());
+					}
+				} else if ("ZZ_EmployerLevyNo".equals(prop)) {
+					if (dg != null && dg.getZZ_Employer_ID() > 0
+							&& (cell.getValue() == null || cell.getValue().toString().isBlank())) {
+						MBPartner emp = new MBPartner(Env.getCtx(), dg.getZZ_Employer_ID(), null);
+						if (emp.get_ID() > 0 && emp.getValue() != null) {
+							cell.setValue(emp.getValue());
+						}
+					}
 				} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZEmployedBeforeAgreement.equals(prop)
 						|| "ZZLearnerEmployed".equals(prop)) {
 					String val = null;
@@ -4187,7 +4284,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			}
 		}
 
-		// If simple registration form has an employer selected but contact person/phone/email are empty, prefill from primary AD_User
+		// If simple registration form has an employer selected but contact
+		// person/phone/email are empty, prefill from primary AD_User
 		if (row != null && !isLPOpsProgram(selectedDGProgramme)) {
 			int empBpId = 0;
 		for (Map.Entry<ColumnModel, CellModel> entry : row.entrySet()) {
@@ -4911,7 +5009,25 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				dg.setZZ_Institution_ID(id);
 			} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Employer_ID.equals(prop)) {
 				int id = extractId(val);
-				if (id > 0) dg.setZZ_Employer_ID(id);
+				dg.setZZ_Employer_ID(id > 0 ? id : 0);
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription.equals(prop)) {
+				dg.setZZ_ProgrammeDescription(extractString(val));
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider.equals(prop)) {
+				dg.setZZ_ServiceProvider(extractString(val));
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo.equals(prop)) {
+				dg.setZZ_SP_RegNo(extractString(val));
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson.equals(prop)) {
+				dg.setZZ_SP_ContactPerson(extractString(val));
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo.equals(prop)) {
+				String s = extractString(val);
+				if (s != null && !s.isBlank()) {
+					String digits = s.replaceAll("[^0-9.-]", "");
+					dg.setZZ_SP_ContactNo(digits.isBlank() ? null : new BigDecimal(digits));
+				} else {
+					dg.setZZ_SP_ContactNo(null);
+				}
+			} else if (I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email.equals(prop)) {
+				dg.setZZ_SP_Email(extractString(val));
 			} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZWALevy.equals(prop)) {
 				dg.setZZWALevy(extractString(val));
 			} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZWAContact_ID.equals(prop)) {
@@ -5616,15 +5732,25 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		Map<String, Object> learnerValues = agreementLearnerValues(person,
 				tmNames, tmGeneralDetail, tmContactDetail, tmEducationDetail);
 		List<String> warnings = new ArrayList<>();
+		Map<String, Object> regValues = agreementValues(tmRegistration);
 		Map<String, String> data = LearnerAgreementData.buildFromForm(learnerValues,
 				agreementValues(tmPhysicalAddress), agreementValues(tmPostalAddress),
 				agreementValues(tmParentDetails), agreementValues(tmPostSchoolEducation),
-				agreementValues(tmRegistration), qualForAgreement,
+				regValues, qualForAgreement,
 				progCodeCol,
 				progDispName, isDisabilitySelected(), warnings);
 		if (selectedDGProgramme != null) {
 			LearnerAgreementData.putProgrammeDefinition(data, enterQualificationRequired,
-					selectedInterventionType, selectedDGProgramme.getTitle());
+					selectedInterventionType,
+					firstNonEmpty(selectedDGProgramme.getTitle(), selectedDGProgramme.getName()));
+		}
+		if ((data.get(LearnerAgreementData.EMPLOYER_VALUE) == null
+				|| data.get(LearnerAgreementData.EMPLOYER_VALUE).isBlank())
+				&& regValues.get("ZZ_EmployerLevyNo") != null) {
+			String levyNo = regValues.get("ZZ_EmployerLevyNo").toString().trim();
+			if (!levyNo.isBlank()) {
+				data.put(LearnerAgreementData.EMPLOYER_VALUE, levyNo);
+			}
 		}
 		LearnerAgreementData.putEmployerFinancialObligation(data, selectedDGProgramme);
 		if (!warnings.isEmpty()) {
@@ -5647,7 +5773,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		return values;
 	}
 
-	/** Capture selected objects as well as text so report lookups use the current UI labels. */
+	/**
+	 * Capture selected objects as well as text so report lookups use the current UI
+	 * labels.
+	 */
 	static Map<String, Object> agreementValues(TableModel table) {
 		// ColumnModel uses Java bean names (birthday/address1); report keys use database names.
 		Map<String, Object> values = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
