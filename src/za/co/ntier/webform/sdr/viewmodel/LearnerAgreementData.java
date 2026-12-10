@@ -420,24 +420,22 @@ public final class LearnerAgreementData
 			data.put("Employer" + SUFFIX_LEAD, "Yes");
 			data.put("Employer" + LearnerAgreementData.SUFFIX_NAME, inst.getName());
 		}
-		if (empId > 0 || instId > 0) {
-			String contactPerson = first(text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactPerson)),
-					text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactPerson)));
-			if (!contactPerson.isBlank()) {
-				data.put("Employer" + LearnerAgreementData.SUFFIX_CONTACT,
-						first(data.get("Employer" + LearnerAgreementData.SUFFIX_CONTACT), contactPerson));
-			}
-			String contactEmail = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactEmail));
-			if (!contactEmail.isBlank()) {
-				data.put("Employer" + LearnerAgreementData.SUFFIX_EMAIL,
-						first(data.get("Employer" + LearnerAgreementData.SUFFIX_EMAIL), contactEmail));
-			}
-			String contactPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactNo));
-			String altPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactNumber));
-			if (!contactPhone.isBlank() || !altPhone.isBlank()) {
-				putContactNumbers(data, "Employer", contactPhone, altPhone,
-						data.get("EmployerTel"), data.get("EmployerCell"));
-			}
+		String contactPerson = first(text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactPerson)),
+				text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactPerson)));
+		if (!contactPerson.isBlank()) {
+			data.put("Employer" + LearnerAgreementData.SUFFIX_CONTACT,
+					first(data.get("Employer" + LearnerAgreementData.SUFFIX_CONTACT), contactPerson));
+		}
+		String contactEmail = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactEmail));
+		if (!contactEmail.isBlank()) {
+			data.put("Employer" + LearnerAgreementData.SUFFIX_EMAIL,
+					first(data.get("Employer" + LearnerAgreementData.SUFFIX_EMAIL), contactEmail));
+		}
+		String contactPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_EmployerContactNo));
+		String altPhone = text(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_AltContactNumber));
+		if (!contactPhone.isBlank() || !altPhone.isBlank()) {
+			putContactNumbers(data, "Employer", contactPhone, altPhone,
+					data.get("EmployerTel"), data.get("EmployerCell"));
 		}
 		party(data, "Provider", id(registration.get(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID)));
 		partyDetails(	data, registration, "Provider", I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID,

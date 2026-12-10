@@ -94,8 +94,8 @@ import za.co.ntier.api.model.X_ZZ_Nationality;
 import za.co.ntier.api.model.X_ZZ_ParentDetails;
 import za.co.ntier.api.model.X_ZZ_PostSchoolEducation_Details;
 import za.co.ntier.api.model.X_ZZ_Program_Master_Data;
-import za.co.ntier.api.model.X_ZZ_SETA_Master;
 import za.co.ntier.report.EDPContractReport;
+import za.co.ntier.report.LearnerProgrammesAgreementReport;
 import za.co.ntier.report.MDPContractReport;
 import za.co.ntier.report.TrainingForWorkplaceCoachesContractReport;
 import za.co.ntier.report.WorkplaceCoachContractReport;
@@ -347,6 +347,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	public static final String WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "1523fb8e-fc86-49b1-91de-0548b236d870";
 	public static final String EDP_PROGRAM_MASTER_DATA_UU = "9b11130d-5c4e-40e5-a7b4-d48ae146d17b";
 	public static final String TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "73228d96-0ec0-4d54-8012-18d890401bb0";
+	public static final String MINE_COMMUNITY_GRANT_PROGRAM_MASTER_DATA_UU = "7e8aa88d-a1ee-4377-a7e7-6887d4be1c73";
+	public static final String UNEMPLOYED_YOUTH_PROGRAM_MASTER_DATA_UU = "4345b1b7-d898-446a-a8d8-1620c4d43d35";
+	public static final String SMALL_BUSINESS_COOP_PROGRAM_MASTER_DATA_UU = "16534686-43d9-4d5f-891f-e49b3239ef96";
 	public static final String SRU_TVET_SUPPORT_ORG_UU = "8e694c0f-8b51-4469-9faa-ffaa4a1dc8fc";
 
 	public boolean isWorkplaceCoachProgramme() {
@@ -414,6 +417,20 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 	public boolean isTrainingForWorkplaceCoachesProgramme(X_ZZ_Program_Master_Data prog) {
 		return prog != null && TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(prog.getZZ_Program_Master_Data_UU());
+	}
+
+	public boolean isLearnerProgrammesAgreement() {
+		return isLearnerProgrammesAgreement(selectedDGProgramme);
+	}
+
+	public boolean isLearnerProgrammesAgreement(X_ZZ_Program_Master_Data prog) {
+		if (prog == null) {
+			return false;
+		}
+		String uu = prog.getZZ_Program_Master_Data_UU();
+		return MINE_COMMUNITY_GRANT_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu)
+				|| UNEMPLOYED_YOUTH_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu)
+				|| SMALL_BUSINESS_COOP_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu);
 	}
 
 	@Command
@@ -2605,13 +2622,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		// Row 3 - Left (alt): Service Provider / Agent's Name (visible when Program
 		// Type is Non MQA Skills Programme)
-		String spTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
-		if (spTitle == null || spTitle.isBlank()) {
-			spTitle = "Service Provider";
-		}
 		ColumnModel colServiceProvider = CellModel.getColModelForText(
-				spTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider, "Service Provider"),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
 		colServiceProvider.setTableName(learnerTable);
 
 		// Row 3 - Right: Employer (Optional)
@@ -2623,59 +2636,39 @@ public class LearnerRegistrationVM extends BaseAppVM {
 
 		// Service Provider detail fields (visible only when Service Provider shows, all
 		// optional)
-		String spRegNoTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo);
-		if (spRegNoTitle == null || spRegNoTitle.isBlank()) {
-			spRegNoTitle = "Company Registration No.";
-		}
 		ColumnModel colSpRegNo = CellModel.getColModelForText(
-				spRegNoTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo, "Company Registration No."),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo);
 		colSpRegNo.setTableName(learnerTable);
 
-		String spContactPersonTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson);
-		if (spContactPersonTitle == null || spContactPersonTitle.isBlank()) {
-			spContactPersonTitle = "Contact Person";
-		}
 		ColumnModel colSpContactPerson = CellModel.getColModelForText(
-				spContactPersonTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson, "Contact Person"),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson);
 		colSpContactPerson.setTableName(learnerTable);
 
-		String spContactNoTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo);
-		if (spContactNoTitle == null || spContactNoTitle.isBlank()) {
-			spContactNoTitle = "Contact No.";
-		}
 		ColumnModel colSpContactNo = CellModel.getColModelForPhone(
-				spContactNoTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo, "Contact No."),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo);
 		colSpContactNo.setTableName(learnerTable);
 
-		String spEmailTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email);
-		if (spEmailTitle == null || spEmailTitle.isBlank()) {
-			spEmailTitle = "Email";
-		}
 		ColumnModel colSpEmail = CellModel.getColModelForEmail(
-				spEmailTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email, "Email"),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email);
 		colSpEmail.setTableName(learnerTable);
 
 		// Skills Programme (Required)
 		String skillsTitle = getColLabel(X_ZZSkillsProgramme.Table_Name,
-				X_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, "Skills Programme");
+				I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, "Skills Programme");
 		ValueAdaptColumnModel colSkillsProgramme = ValueAdaptCellModel.getValueAdaptColumnModel(
 				skillsTitle,
-				"ZZSkillsProgramme_ID", CellModel.SEARCH_CELL);
+				I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, CellModel.SEARCH_CELL);
 		colSkillsProgramme.setTableName("").required();
 		colSkillsProgramme.setBtText("");
 
 		// Next to Skills Programme: Programme Description
-		String progDescTitle = MasterUtil.getNameOfColTranslated(learnerTable,
-				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription);
-		if (progDescTitle == null || progDescTitle.isBlank()) {
-			progDescTitle = "Programme Description";
-		}
 		ColumnModel colProgrammeDescription = CellModel.getColModelForText(
-				progDescTitle, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription);
+				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription, "Programme Description"),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ProgrammeDescription);
 		colProgrammeDescription.setTableName(learnerTable);
 
 		// Row 8 - Left: Commencement Date (Required)
@@ -3780,17 +3773,60 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		return fallback;
 	}
 
+	private int resolveSavedSkillsProgrammeId(X_ZZLearnerDGProgramme dg, PO child) {
+		if (dg != null && dg.get_ColumnIndex(I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID) >= 0) {
+			int id = dg.get_ValueAsInt(I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID);
+			if (id > 0) return id;
+		}
+		if (child != null && child.get_ColumnIndex(I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID) >= 0) {
+			int id = child.get_ValueAsInt(I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID);
+			if (id > 0) return id;
+		}
+		if (dg != null && dg.getZZLearnerSkillsProgramme_ID() > 0) {
+			X_ZZLearnerSkillsProgramme lsp = new X_ZZLearnerSkillsProgramme(Env.getCtx(), dg.getZZLearnerSkillsProgramme_ID(), null);
+			if (lsp.get_ID() > 0 && lsp.getZZSkillsProgramme_ID() > 0) {
+				return lsp.getZZSkillsProgramme_ID();
+			}
+		}
+		if (dg == null) {
+			return 0;
+		}
+		String rawProgId = dg.getzzlearnerprogram_id();
+		if (rawProgId != null && rawProgId.trim().matches("\\d+")) {
+			int id = Integer.parseInt(rawProgId.trim());
+			if (id > 0 && new X_ZZSkillsProgramme(Env.getCtx(), id, null).get_ID() > 0) {
+				return id;
+			}
+		}
+		String progCode = dg.getZZProgramCode();
+		if (progCode != null && !progCode.isBlank()) {
+			PO sp = new Query(Env.getCtx(), I_ZZSkillsProgramme.Table_Name,
+					I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode + " = ?", null)
+					.setParameters(progCode.trim())
+					.setOnlyActiveRecords(true)
+					.first();
+			if (sp != null) {
+				return sp.get_ID();
+			}
+		}
+		return 0;
+	}
+
 	public static final String REF_UU_LKSETA = "8a5748ec-7ca3-4bac-bb20-06ac69422877";
 	public static final String REF_UU_LKSETA_ALT = "f22f4f59-17d7-442b-841d-496a74c2aae7";
 
 	private List<KeyNamePair> getSetaMasterList() {
 		List<KeyNamePair> setaList = new ArrayList<>();
 		try {
-			List<X_ZZ_SETA_Master> masters = MasterUtil.getSetaMaster();
+			// Read via PO so cross-bundle ModelFactory subclasses (e.g. za.ntier.models.X_ZZ_SETA_Master) do not throw ClassCastException
+			List<?> masters = MasterUtil.getSetaMaster();
 			if (masters != null) {
-				for (X_ZZ_SETA_Master s : masters) {
-					int id = s.getZZ_SETA_Master_ID();
-					String name = s.getName();
+				for (Object obj : masters) {
+					if (!(obj instanceof PO s)) {
+						continue;
+					}
+					int id = s.get_ValueAsInt(I_ZZ_SETA_Master.COLUMNNAME_ZZ_SETA_Master_ID);
+					String name = s.get_ValueAsString(I_ZZ_SETA_Master.COLUMNNAME_Name);
 					if (id > 0 && name != null && !name.isBlank()) {
 						setaList.add(new KeyNamePair(id, name));
 					}
@@ -4217,8 +4253,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_ID.equals(prop)) {
 					int id = dg != null ? dg.getZZ_Agent_ID() : 0;
 					if (id > 0) cell.setValue(new MBPartner(Env.getCtx(), id, null));
-				} else if ("ZZSkillsProgramme_ID".equals(prop)) {
-					int id = dg != null && dg.get_ColumnIndex("ZZSkillsProgramme_ID") >= 0 ? dg.get_ValueAsInt("ZZSkillsProgramme_ID") : 0;
+				} else if (I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID.equals(prop)) {
+					int id = resolveSavedSkillsProgrammeId(dg, child);
 					if (id > 0) cell.setValue(new X_ZZSkillsProgramme(Env.getCtx(), id, null));
 				} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SETA_Master_ID.equals(prop)) {
 					int setaId = dg != null ? dg.getZZ_SETA_Master_ID() : 0;
@@ -5128,23 +5164,22 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SETA_Master_ID.equals(prop)) {
 				int id = extractId(val);
 				dg.setZZ_SETA_Master_ID(id > 0 ? id : 0);
-			} else if ("ZZSkillsProgramme_ID".equals(prop)) {
+			} else if (I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID.equals(prop)) {
 				int id = extractId(val);
 				if (id > 0) {
 					agentSkillsProgId = id;
-					if (dg.get_ColumnIndex("ZZSkillsProgramme_ID") >= 0) {
-						safeSetPOValue(dg, "ZZSkillsProgramme_ID", id);
+					if (dg.get_ColumnIndex(I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID) >= 0) {
+						safeSetPOValue(dg, I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID, id);
 					}
-					if (selectedQualification == null) {
-						X_ZZSkillsProgramme sp = new X_ZZSkillsProgramme(Env.getCtx(), id, null);
-						if (sp.get_ID() > 0) {
-							safeSetPOValue(dg, X_ZZLearnerDGProgramme.COLUMNNAME_zzlearnerprogram_id, String.valueOf(id));
-							if (sp.getZZSkillsProgrammeCode() != null && !sp.getZZSkillsProgrammeCode().isBlank()) {
-								dg.setZZProgramCode(sp.getZZSkillsProgrammeCode());
-							}
-							if (sp.getZZSkillsProgrammeTitle() != null && !sp.getZZSkillsProgrammeTitle().isBlank()) {
-								dg.setZZProgramTitle(sp.getZZSkillsProgrammeTitle());
-							}
+					// zzlearnerprogram_id is IsUpdateable='N' in AD_Column, so call setter (set_ValueNoCheck) like ZZProgramCode/Title
+					dg.setzzlearnerprogram_id(String.valueOf(id));
+					X_ZZSkillsProgramme sp = new X_ZZSkillsProgramme(Env.getCtx(), id, null);
+					if (sp.get_ID() > 0) {
+						if (sp.getZZSkillsProgrammeCode() != null && !sp.getZZSkillsProgrammeCode().isBlank()) {
+							dg.setZZProgramCode(sp.getZZSkillsProgrammeCode());
+						}
+						if (sp.getZZSkillsProgrammeTitle() != null && !sp.getZZSkillsProgrammeTitle().isBlank()) {
+							dg.setZZProgramTitle(sp.getZZSkillsProgrammeTitle());
 						}
 					}
 				}
@@ -5200,7 +5235,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		}
 
 		// When Initial Intervention Qualification is set in Phase 1, set Program ID, Program code, Program Title
-		if (selectedQualification != null) {
+		if (selectedQualification != null && agentSkillsProgId <= 0) {
 			if (!hasInstitutionQualification) {
 				String progType = resolveProgramType(selectedInterventionType);
 				if (progType != null && !progType.isBlank()) {
@@ -5610,6 +5645,16 @@ public class LearnerRegistrationVM extends BaseAppVM {
 						"Could not generate EDP Contract.");
 			}
 
+			if (isLearnerProgrammesAgreement()) {
+				if (draftRegistration == null || draftRegistration.get_ID() <= 0) {
+					throw new AdempiereException("Please complete the registration details before generating the agreement.");
+				}
+				Map<String, Object> data = LearnerProgrammesAgreementReport.buildData(draftRegistration, null);
+				return savePdfDownload(LearnerProgrammesAgreementReport.render(data),
+						LearnerProgrammesAgreementReport.getAgreementFileName(data),
+						"Could not generate Learner Programmes Agreement.");
+			}
+
 			Map<String, String> agreementData = getLearnerAgreementData();
 			Map<String, Object> jasperParams = new HashMap<>();
 			jasperParams.put(LearnerAgreementData.PARAMETER, agreementData);
@@ -5699,8 +5744,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			}
 		}
 		if (!isLPOps && qualForAgreement == null && draftRegistration != null && draftRegistration.get_ID() > 0) {
-			int spId = draftRegistration.get_ColumnIndex("ZZSkillsProgramme_ID") >= 0
-					? draftRegistration.get_ValueAsInt("ZZSkillsProgramme_ID") : 0;
+			int spId = resolveSavedSkillsProgrammeId(draftRegistration, targetChildPo);
 			if (spId > 0) {
 				try {
 					qualForAgreement = new X_ZZSkillsProgramme(Env.getCtx(), spId, null);
