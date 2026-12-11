@@ -2620,12 +2620,35 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		colLeadSdp.setTableName(learnerTable);
 		colLeadSdp.setBtText("");
 
-		// Row 3 - Left (alt): Service Provider / Agent's Name (visible when Program
-		// Type is Non MQA Skills Programme)
+		// Row 3 - Left (alt): Service Provider (visible when Program Type is Non MQA Skills Programme)
+		// Includes inline 'Agent is the Service Provider' button
 		ColumnModel colServiceProvider = CellModel.getColModelForText(
 				getColLabel(learnerTable, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider, "Service Provider"),
 				I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider);
 		colServiceProvider.setTableName(learnerTable);
+		colServiceProvider.setBtText("Agent is SP");
+
+		colServiceProvider.setEventHandle((event, cellModel) -> {
+			if (cellModel == null || cellModel.getRowModel() == null) {
+				return;
+			}
+			RowModel row = cellModel.getRowModel();
+			CellModel agentCell = row.get(colAgent);
+			int agentId = agentCell != null ? extractId(agentCell.getValue()) : 0;
+			if (agentId <= 0) {
+				MasterUtil.showInfoDialog("Please select an Agent first.", null);
+				return;
+			}
+			MBPartner agentBp = new MBPartner(Env.getCtx(), agentId, null);
+			if (agentBp.get_ID() <= 0 || agentBp.getName() == null) {
+				return;
+			}
+			cellModel.setValue(agentBp.getName());
+			cellModel.resetValidate();
+			BindUtils.postNotifyChange(null, null, cellModel, "value");
+			BindUtils.postNotifyChange(null, null, cellModel, "validState");
+			BindUtils.postNotifyChange(null, null, cellModel, "message");
+		});
 
 		// Row 3 - Right: Employer (Optional)
 		ValueAdaptColumnModel colLeadEmployer = ValueAdaptCellModel.getValueAdaptColumnModel(
@@ -2708,16 +2731,17 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		// Row 2: SETA | Agent
 		cols.add(colSeta);
 		cols.add(colAgent);
-		// Row 3: SDP (MQA) / Service Provider (Non MQA) | Employer
+		// Row 3: SDP (MQA) / Service Provider with inline 'Agent is the Service Provider' button (Non MQA)
 		cols.add(colLeadSdp);
 		cols.add(colServiceProvider);
-		cols.add(colLeadEmployer);
-		// Rows 4-5 (visible only when Service Provider shows): Company Reg No | Contact
-		// Person, Contact No | Email
+		// Service Provider detail fields (visible only when Service Provider shows):
+		// Company Reg No | Contact Person | Contact No | Email
 		cols.add(colSpRegNo);
 		cols.add(colSpContactPerson);
 		cols.add(colSpContactNo);
 		cols.add(colSpEmail);
+		// Employer placed after Email so SP detail fields are clearly grouped under Service Provider
+		cols.add(colLeadEmployer);
 		// Row 6: Skills Programme | Programme Description
 		cols.add(colSkillsProgramme);
 		cols.add(colProgrammeDescription);
