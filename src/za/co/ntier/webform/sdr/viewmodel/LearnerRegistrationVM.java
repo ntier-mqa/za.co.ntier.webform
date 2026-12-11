@@ -635,6 +635,11 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			validationMessage = "Please choose an Intervention.";
 			return;
 		}
+		if (selectedDGProgramme.isZZ_SA_ID_Only()
+				&& !IDCellModel.idTypeRSA_ID.equals(selectedIdType.getName())) {
+			validationMessage = "Only South African ID type allowed for this intervention";
+			return;
+		}
 
 		if (IDCellModel.idTypeRSA_ID.equals(selectedIdType.getName())) {
 			try {
