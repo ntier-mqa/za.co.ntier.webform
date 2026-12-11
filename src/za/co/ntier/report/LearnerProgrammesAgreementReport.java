@@ -1,5 +1,6 @@
 package za.co.ntier.report;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -38,13 +39,11 @@ import org.compiere.util.Util;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperReport;
 import za.co.ntier.api.model.I_AD_User;
-import za.co.ntier.api.model.I_C_BP_AC;
 import za.co.ntier.api.model.I_C_BP_SkillsProgramme;
 import za.co.ntier.api.model.I_C_BPartner;
 import za.co.ntier.api.model.I_ZZLearnerDGProgramme;
 import za.co.ntier.api.model.I_ZZPerson;
 import za.co.ntier.api.model.I_ZZPersonAddress;
-import za.co.ntier.api.model.I_ZZProvider;
 import za.co.ntier.api.model.I_ZZSkillsProgramme;
 import za.co.ntier.api.model.I_ZZ_PostSchoolEducation_Details;
 import za.co.ntier.api.model.X_ZZLearner;
@@ -84,12 +83,12 @@ public final class LearnerProgrammesAgreementReport
 	private static final String COL_ORG_PHONE = "ZZOrgPhone";
 	private static final String COL_ORG_EMAIL = "ZZOrgEmail";
 	private static final String COL_ORG_REG_NO = "ZZOrgRegistrationNumber";
-	private static final String COL_SAQA_PROVIDER_CODE = "Saqa_Provider_Code";
 
 	private static final String ADDR_TYPE_POSTAL = "Postal";
 	private static final String ADDR_TYPE_PHYSICAL = "Physical";
 	private static final String BPL_POSTAL_ADDRESS = "Postal Address";
 	private static final String BPL_BUSINESS_ADDRESS = "Business Address";
+	private static final String AGENT_PROGRAM_TYPE_NON_MQA = "NMS";
 
 	private static JasperReport cachedReport;
 
@@ -195,11 +194,11 @@ public final class LearnerProgrammesAgreementReport
 
 		populateBannerTitle(safeCtx, programMasterId, data, trxName);
 		populateLearnerDetails(safeCtx, learnerId, viewRow, data, trxName);
-		SkillsProgrammeSelection progSelection = populateLearningProgrammeDetails(
+		populateLearningProgrammeDetails(
 				safeCtx, registration, learnerSkillsId, learnerQctoSkillsId,
 				programTitle, programCode, commencementDate, completionDate, data, trxName);
-		populateTrainingProviderDetails(safeCtx, agentId, progSelection, data, trxName);
-		populateServiceProviderDetails(safeCtx, sdpId, registration, data, trxName);
+		populateTrainingProviderDetails(safeCtx, agentId, data, trxName);
+		populateServiceProviderDetails(safeCtx, sdpId, viewRow, registration, data, trxName);
 		populateSetaDetails(safeCtx, setaMasterId, data, trxName);
 		data.put("PrintDate", LocalDate.now().format(DISPLAY_DATE_FORMAT));
 
@@ -237,7 +236,13 @@ public final class LearnerProgrammesAgreementReport
 				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerQCTOSkillsProgramme_ID + ", "
 				+ COL_IDNO + ", "
 				+ I_ZZPerson.COLUMNNAME_ZZFirstName + ", "
-				+ I_ZZPerson.COLUMNNAME_Surname
+				+ I_ZZPerson.COLUMNNAME_Surname + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactNo + ", "
+				+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email
 				+ " FROM " + VIEW_LEARNER_INFO
 				+ " WHERE " + COL_LEARNER_INFO_V_ID + " = ?";
 
@@ -263,6 +268,12 @@ public final class LearnerProgrammesAgreementReport
 					row.idNo = ContractReportSupport.safeText(rs.getString(12));
 					row.firstName = ContractReportSupport.safeText(rs.getString(13));
 					row.surname = ContractReportSupport.safeText(rs.getString(14));
+					row.agentProgramType = ContractReportSupport.safeText(rs.getString(15));
+					row.serviceProviderName = ContractReportSupport.safeText(rs.getString(16));
+					row.spRegNo = ContractReportSupport.safeText(rs.getString(17));
+					row.spContactPerson = ContractReportSupport.safeText(rs.getString(18));
+					row.spContactNo = formatNumericContactNo(rs.getBigDecimal(19));
+					row.spEmail = ContractReportSupport.safeText(rs.getString(20));
 					return row;
 				}
 			}
@@ -468,7 +479,7 @@ public final class LearnerProgrammesAgreementReport
 		data.put("LearnerYearAttendance", person.getZZLastSchoolYear() > 0 ? String.valueOf(person.getZZLastSchoolYear()) : "");
 	}
 
-	private static SkillsProgrammeSelection populateLearningProgrammeDetails(
+	private static void populateLearningProgrammeDetails(
 			Properties ctx,
 			X_ZZLearnerDGProgramme registration,
 			int learnerSkillsId,
@@ -480,8 +491,6 @@ public final class LearnerProgrammesAgreementReport
 			Map<String, Object> data,
 			String trxName)
 	{
-		SkillsProgrammeSelection selection = new SkillsProgrammeSelection();
-
 		int spId = 0;
 		int qctoSpId = 0;
 
@@ -539,7 +548,6 @@ public final class LearnerProgrammesAgreementReport
 			X_ZZSkillsProgramme sp = new X_ZZSkillsProgramme(ctx, spId, trxName);
 			if (sp.get_ID() > 0)
 			{
-				selection.skillsProgrammeId = sp.get_ID();
 				programmeRecord = sp;
 			}
 		}
@@ -548,7 +556,6 @@ public final class LearnerProgrammesAgreementReport
 			X_ZZQctoSkillsProgramme qsp = new X_ZZQctoSkillsProgramme(ctx, qctoSpId, trxName);
 			if (qsp.get_ID() > 0)
 			{
-				selection.qctoSkillsProgrammeId = qsp.get_ID();
 				programmeRecord = qsp;
 			}
 		}
@@ -556,7 +563,6 @@ public final class LearnerProgrammesAgreementReport
 		applySkillsProgrammeFields(ctx, programmeRecord, fallbackTitle, fallbackCode, data, trxName);
 		data.put("ProgrammeStartDate", formatDate(commencementDate));
 		data.put("ProgrammeEndDate", formatDate(completionDate));
-		return selection;
 	}
 
 	private static void applySkillsProgrammeFields(
@@ -601,7 +607,6 @@ public final class LearnerProgrammesAgreementReport
 	private static void populateTrainingProviderDetails(
 			Properties ctx,
 			int agentId,
-			SkillsProgrammeSelection progSelection,
 			Map<String, Object> data,
 			String trxName)
 	{
@@ -617,32 +622,29 @@ public final class LearnerProgrammesAgreementReport
 		}
 
 		data.put("TpName", ContractReportSupport.safeText(agent.getName()));
-		data.put("TpProviderCode", resolveProviderCode(ctx, agent, trxName));
-		data.put("TpAccreditationNo", resolveAccreditationNumber(ctx, agentId, progSelection, trxName));
-		data.put("TpSdlNo", ContractReportSupport.firstNonEmpty(
-				agent.get_ValueAsString(I_C_BPartner.COLUMNNAME_ZZ_SDL_No),
-				agent.getValue()));
-		// No Capacity column exists on C_BPartner / ZZProvider.
-		data.put("TpCapacity", "");
+		data.put("TpProviderCode", getOptionalString(agent, I_C_BPartner.COLUMNNAME_ZZ_Provider_Code));
+		data.put("TpAccreditationNo", getOptionalString(agent, I_C_BPartner.COLUMNNAME_ZZ_AccreditationNumber));
+		data.put("TpSdlNo", ContractReportSupport.safeText(agent.getValue()));
 
-		MUser contact = findBestContact(agent, 0, trxName);
-		String contactName = contact != null ? formatContactDisplayName(contact) : "";
-		data.put("TpContactPerson", contactName);
+		MUser contact = findTrainingProviderContact(ctx, agent, trxName);
+		if (contact != null)
+		{
+			data.put("TpContactPerson", formatContactDisplayName(contact));
+			data.put("TpCapacity", getOptionalString(contact, I_AD_User.COLUMNNAME_ZZ_Designation));
 
-		String bpOrgPhone = getOptionalString(agent, COL_ORG_PHONE);
-		String bpOrgEmail = getOptionalString(agent, COL_ORG_EMAIL);
-		String userPhone = contact != null ? ContractReportSupport.safeText(contact.getPhone()) : "";
-		String userPhone2 = contact != null ? ContractReportSupport.safeText(contact.getPhone2()) : "";
-		PhonePair tpPhones = resolvePhones(
-				ContractReportSupport.firstNonEmpty(userPhone, bpOrgPhone),
-				userPhone2);
+			PhonePair tpPhones = resolvePhones(
+					ContractReportSupport.safeText(contact.getPhone()),
+					ContractReportSupport.safeText(contact.getPhone2()));
 
-		data.put("TpContactNo", ContractReportSupport.firstNonEmpty(tpPhones.mobile, tpPhones.landline, bpOrgPhone));
-		data.put("TpPhone", tpPhones.landline);
-		data.put("TpCell", tpPhones.mobile);
-		data.put("TpEmail", ContractReportSupport.firstNonEmpty(
-				contact != null ? contact.getEMail() : "",
-				bpOrgEmail));
+			data.put("TpContactNo", ContractReportSupport.firstNonEmpty(tpPhones.mobile, tpPhones.landline));
+			data.put("TpPhone", tpPhones.landline);
+			data.put("TpCell", tpPhones.mobile);
+			data.put("TpEmail", ContractReportSupport.safeText(contact.getEMail()));
+
+			SignatureNames sig = extractSignatureNames(contact);
+			data.put("SignTpSurname", sig.surname);
+			data.put("SignTpFullNames", sig.fullNames);
+		}
 
 		AddressParts postal = resolvePartnerAddress(ctx, agent, ADDR_TYPE_POSTAL, BPL_POSTAL_ADDRESS, false, trxName);
 		AddressParts business = resolvePartnerAddress(ctx, agent, ADDR_TYPE_PHYSICAL, BPL_BUSINESS_ADDRESS, true, trxName);
@@ -659,22 +661,52 @@ public final class LearnerProgrammesAgreementReport
 		data.put("TpProvince", ContractReportSupport.firstNonEmpty(business.province, postal.province));
 		data.put("TpMunicipality", ContractReportSupport.safeText(
 				agent.get_ValueAsString(I_C_BPartner.COLUMNNAME_ZZ_Municipality_District)));
-
-		if (contact != null)
-		{
-			SignatureNames sig = extractSignatureNames(contact);
-			data.put("SignTpSurname", sig.surname);
-			data.put("SignTpFullNames", sig.fullNames);
-		}
 	}
 
 	private static void populateServiceProviderDetails(
 			Properties ctx,
 			int sdpId,
+			ViewRow viewRow,
 			X_ZZLearnerDGProgramme registration,
 			Map<String, Object> data,
 			String trxName)
 	{
+		String agentProgType = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.agentProgramType : "",
+				getOptionalString(registration, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type));
+		String manualSpName = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.serviceProviderName : "",
+				getOptionalString(registration, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_ServiceProvider));
+		String manualSpRegNo = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.spRegNo : "",
+				getOptionalString(registration, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_RegNo));
+		String manualSpContactPerson = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.spContactPerson : "",
+				getOptionalString(registration, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_ContactPerson));
+		String manualSpContactNo = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.spContactNo : "",
+				formatNumericContactNo(registration != null ? registration.getZZ_SP_ContactNo() : null));
+		String manualSpEmail = ContractReportSupport.firstNonEmpty(
+				viewRow != null ? viewRow.spEmail : "",
+				getOptionalString(registration, I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SP_Email));
+
+		boolean hasManualFields = !Util.isEmpty(manualSpName) || !Util.isEmpty(manualSpRegNo)
+				|| !Util.isEmpty(manualSpContactPerson) || !Util.isEmpty(manualSpContactNo) || !Util.isEmpty(manualSpEmail);
+		if (isNonMqaAgentProgram(agentProgType) || (Util.isEmpty(agentProgType) && sdpId <= 0 && hasManualFields))
+		{
+			data.put("SpName", manualSpName);
+			data.put("SpCompanyRegNo", manualSpRegNo);
+			data.put("SpTradingName", "");
+			data.put("SpSdlNo", "");
+			data.put("SpContactPerson", manualSpContactPerson);
+			data.put("SpContactNo", manualSpContactNo);
+			data.put("SpEmail", manualSpEmail);
+			SignatureNames sig = splitFullName(manualSpContactPerson);
+			data.put("SignSpSurname", sig.surname);
+			data.put("SignSpFullNames", sig.fullNames);
+			return;
+		}
+
 		if (sdpId <= 0)
 		{
 			return;
@@ -746,88 +778,22 @@ public final class LearnerProgrammesAgreementReport
 		}
 	}
 
-	private static String resolveProviderCode(Properties ctx, MBPartner partner, String trxName)
+	private static MUser findTrainingProviderContact(Properties ctx, MBPartner agent, String trxName)
 	{
-		PO provider = new Query(
-				ctx, I_ZZProvider.Table_Name,
-				I_C_BPartner.COLUMNNAME_C_BPartner_ID + " = ?", trxName)
-				.setParameters(partner.get_ID())
-				.setOnlyActiveRecords(true)
-				.first();
-		if (provider != null)
+		MTable userTable = MTable.get(ctx, I_AD_User.Table_Name);
+		if (userTable == null || userTable.getColumn(I_AD_User.COLUMNNAME_ZZ_IsTrainingProvider) == null)
 		{
-			String code = ContractReportSupport.firstNonEmpty(
-					getOptionalString(provider, I_ZZProvider.COLUMNNAME_ZZProviderCode),
-					getOptionalString(provider, COL_SAQA_PROVIDER_CODE),
-					getOptionalString(provider, I_ZZProvider.COLUMNNAME_Value));
-			if (!Util.isEmpty(code))
-			{
-				return code;
-			}
+			return null;
 		}
-		return ContractReportSupport.safeText(partner.getValue());
-	}
-
-	private static String resolveAccreditationNumber(
-			Properties ctx,
-			int partnerId,
-			SkillsProgrammeSelection progSelection,
-			String trxName)
-	{
-		if (progSelection != null)
-		{
-			String spAccred = findBpSkillsAccreditation(
-					ctx, partnerId, I_C_BP_SkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID,
-					progSelection.skillsProgrammeId, trxName);
-			if (!Util.isEmpty(spAccred))
-			{
-				return spAccred;
-			}
-			String qctoAccred = findBpSkillsAccreditation(
-					ctx, partnerId, I_C_BP_SkillsProgramme.COLUMNNAME_ZZQctoSkillsProgramme_ID,
-					progSelection.qctoSkillsProgrammeId, trxName);
-			if (!Util.isEmpty(qctoAccred))
-			{
-				return qctoAccred;
-			}
-		}
-
-		List<PO> acRecords = new Query(
-				ctx, I_C_BP_AC.Table_Name,
-				I_C_BP_AC.COLUMNNAME_C_BPartner_ID + " = ?", trxName)
-				.setParameters(partnerId)
-				.setOnlyActiveRecords(true)
-				.list();
-		if (acRecords.size() == 1)
-		{
-			return ContractReportSupport.safeText(
-					acRecords.get(0).get_ValueAsString(I_C_BP_AC.COLUMNNAME_ZZ_AccreditationNumber));
-		}
-		return "";
-	}
-
-	private static String findBpSkillsAccreditation(
-			Properties ctx,
-			int partnerId,
-			String columnName,
-			int programmeId,
-			String trxName)
-	{
-		if (programmeId <= 0)
-		{
-			return "";
-		}
-		PO bpSp = new Query(
-				ctx, I_C_BP_SkillsProgramme.Table_Name,
-				I_C_BP_SkillsProgramme.COLUMNNAME_C_BPartner_ID + " = ? AND " + columnName + " = ?",
+		return new Query(
+				ctx, I_AD_User.Table_Name,
+				I_AD_User.COLUMNNAME_C_BPartner_ID + " = ? AND "
+						+ I_AD_User.COLUMNNAME_ZZ_IsTrainingProvider + " = 'Y'",
 				trxName)
-				.setParameters(partnerId, programmeId)
+				.setParameters(agent.get_ID())
 				.setOnlyActiveRecords(true)
+				.setOrderBy(I_AD_User.COLUMNNAME_AD_User_ID + " ASC")
 				.first();
-		return bpSp != null
-				? ContractReportSupport.safeText(
-						bpSp.get_ValueAsString(I_C_BP_SkillsProgramme.COLUMNNAME_ZZ_AccreditationNumber)).trim()
-				: "";
 	}
 
 	private static MUser findBestContact(MBPartner partner, int preferredUserId, String trxName)
@@ -1212,17 +1178,46 @@ public final class LearnerProgrammesAgreementReport
 			return names;
 		}
 		String fullName = ContractReportSupport.safeText(contact.getName());
-		int lastSpace = fullName.lastIndexOf(' ');
+		return splitFullName(fullName);
+	}
+
+	private static SignatureNames splitFullName(String fullName)
+	{
+		SignatureNames names = new SignatureNames();
+		String cleaned = ContractReportSupport.safeText(fullName).trim();
+		if (Util.isEmpty(cleaned))
+		{
+			return names;
+		}
+		int lastSpace = cleaned.lastIndexOf(' ');
 		if (lastSpace > 0)
 		{
-			names.fullNames = fullName.substring(0, lastSpace).trim();
-			names.surname = fullName.substring(lastSpace + 1).trim();
+			names.fullNames = cleaned.substring(0, lastSpace).trim();
+			names.surname = cleaned.substring(lastSpace + 1).trim();
 		}
 		else
 		{
-			names.fullNames = fullName;
+			names.fullNames = cleaned;
 		}
 		return names;
+	}
+
+	private static boolean isNonMqaAgentProgram(String agentProgType)
+	{
+		if (Util.isEmpty(agentProgType))
+		{
+			return false;
+		}
+		String normalized = agentProgType.trim().toLowerCase(Locale.ENGLISH);
+		return AGENT_PROGRAM_TYPE_NON_MQA.equalsIgnoreCase(normalized)
+				|| "non_mqa".equals(normalized)
+				|| normalized.contains("non mqa")
+				|| normalized.contains("non-mqa");
+	}
+
+	private static String formatNumericContactNo(BigDecimal value)
+	{
+		return value != null ? value.stripTrailingZeros().toPlainString() : "";
 	}
 
 	private static String recordName(PO po)
@@ -1301,12 +1296,12 @@ public final class LearnerProgrammesAgreementReport
 		String idNo = "";
 		String firstName = "";
 		String surname = "";
-	}
-
-	private static final class SkillsProgrammeSelection
-	{
-		int skillsProgrammeId;
-		int qctoSkillsProgrammeId;
+		String agentProgramType = "";
+		String serviceProviderName = "";
+		String spRegNo = "";
+		String spContactPerson = "";
+		String spContactNo = "";
+		String spEmail = "";
 	}
 
 	private static final class AddressParts

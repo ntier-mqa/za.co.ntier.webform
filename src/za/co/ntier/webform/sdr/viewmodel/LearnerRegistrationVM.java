@@ -349,7 +349,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	public static final String TRAINING_WORKPLACE_COACH_PROGRAM_MASTER_DATA_UU = "73228d96-0ec0-4d54-8012-18d890401bb0";
 	public static final String MINE_COMMUNITY_GRANT_PROGRAM_MASTER_DATA_UU = "7e8aa88d-a1ee-4377-a7e7-6887d4be1c73";
 	public static final String UNEMPLOYED_YOUTH_PROGRAM_MASTER_DATA_UU = "4345b1b7-d898-446a-a8d8-1620c4d43d35";
-	public static final String SMALL_BUSINESS_COOP_PROGRAM_MASTER_DATA_UU = "16534686-43d9-4d5f-891f-e49b3239ef96";
+	public static final String SMALL_SCALE_MINING_PROGRAM_MASTER_DATA_UU = "8df46604-b9d7-427e-b8e4-07d8f5157e8e";
 	public static final String SRU_TVET_SUPPORT_ORG_UU = "8e694c0f-8b51-4469-9faa-ffaa4a1dc8fc";
 
 	public boolean isWorkplaceCoachProgramme() {
@@ -430,7 +430,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		String uu = prog.getZZ_Program_Master_Data_UU();
 		return MINE_COMMUNITY_GRANT_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu)
 				|| UNEMPLOYED_YOUTH_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu)
-				|| SMALL_BUSINESS_COOP_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu);
+				|| SMALL_SCALE_MINING_PROGRAM_MASTER_DATA_UU.equalsIgnoreCase(uu);
 	}
 
 	@Command
