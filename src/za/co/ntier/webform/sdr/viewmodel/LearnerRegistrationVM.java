@@ -3601,10 +3601,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		return null;
 	}
 
-	private boolean isSruTvetSupportProgram(X_ZZ_Program_Master_Data prog) {
-		PO org = resolveProgramOrg(prog);
-		return org != null && SRU_TVET_SUPPORT_ORG_UU.equalsIgnoreCase(org.get_ValueAsString(MOrg.COLUMNNAME_AD_Org_UU));
-	}
+//	private boolean isSruTvetSupportProgram(X_ZZ_Program_Master_Data prog) {
+//		PO org = resolveProgramOrg(prog);
+//		return org != null && SRU_TVET_SUPPORT_ORG_UU.equalsIgnoreCase(org.get_ValueAsString(MOrg.COLUMNNAME_AD_Org_UU));
+//	}
 
 	private boolean isLPOpsProgram(X_ZZ_Program_Master_Data prog) {
 		PO org = resolveProgramOrg(prog);
@@ -5398,9 +5398,12 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		if (dgProgram == null && dg.getZZ_Program_Master_Data_ID() > 0) {
 			dgProgram = new X_ZZ_Program_Master_Data(Env.getCtx(), dg.getZZ_Program_Master_Data_ID(), trxName);
 		}
-		if (isSubmitting() && isSruTvetSupportProgram(dgProgram)) {
-			dg.setZZ_DocAction(X_ZZ_Program_Master_Data.ZZ_DOCACTION_Register);
-		}
+		// MQA-420: Re-change in requirement to start the workflow from Created status instead of
+		// Register status when submitting the registration for MQA and SETA programs. Hence
+		// commented the below code.
+		// if (isSubmitting() && isSruTvetSupportProgram(dgProgram)) {
+		// dg.setZZ_DocAction(X_ZZ_Program_Master_Data.ZZ_DOCACTION_Register);
+		// }
 		if (dg.get_ColumnIndex("ZZ_IsDisability") >= 0) {
 			safeSetPOValue(dg, "ZZ_IsDisability", isDisabilitySelected());
 		}
