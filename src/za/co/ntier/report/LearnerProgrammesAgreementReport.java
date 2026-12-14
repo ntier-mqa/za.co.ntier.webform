@@ -774,7 +774,8 @@ public final class LearnerProgrammesAgreementReport
 		if (seta.get_ID() > 0)
 		{
 			data.put("SetaName", ContractReportSupport.safeText(seta.getName()));
-			data.put("SetaNumber", ContractReportSupport.safeText(seta.getValue()));
+			// ZZ_SETA_Master.Value is only an internal sequence key, keep SETA NUMBER blank until an official code exists
+			data.put("SetaNumber", "");
 		}
 	}
 
