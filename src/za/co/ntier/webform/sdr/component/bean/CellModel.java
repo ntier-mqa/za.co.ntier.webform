@@ -14,6 +14,7 @@ import java.util.function.BiConsumer;
 import org.adempiere.webui.exception.ApplicationException;
 import org.adempiere.webui.panel.RegistrationWindow;
 import org.apache.commons.lang3.StringUtils;
+import org.compiere.model.MColumn;
 import org.compiere.model.MTable;
 import org.compiere.model.PO;
 import org.compiere.util.CLogger;
@@ -598,13 +599,28 @@ public class CellModel implements IValueChange , IInputState{
 	public static Object convertDataType(PO daoPerCol, CellModel cellModel) {
 		if (cellModel.getValue() == null)
 			return null;
-		
-		if (cellModel.getCellType() != CellModel.POSITIVE_NUM_CELL) {
+
+		int cellType = cellModel.getCellType();
+		if (cellType != CellModel.PHONE_CELL && cellType != CellModel.POSITIVE_NUM_CELL) {
 			return cellModel.getValue();
 		}
-		
-		int colDataType = MTable.get(Env.getCtx(), daoPerCol.get_TableName())
-			.getColumn(cellModel.getColModel().getDaoPropertyName()).getAD_Reference_ID();
+
+		MTable table = MTable.get(Env.getCtx(), daoPerCol.get_TableName());
+		MColumn column = table != null ? table.getColumn(cellModel.getColModel().getDaoPropertyName()) : null;
+		if (column == null) {
+			return cellModel.getValue();
+		}
+
+		int colDataType = column.getAD_Reference_ID();
+		if (cellType == CellModel.PHONE_CELL) {
+			if (cellModel.getValue() instanceof String && (colDataType == DisplayType.Amount
+					|| colDataType == DisplayType.Number || colDataType == DisplayType.CostPrice
+					|| colDataType == DisplayType.Quantity)) {
+				String digits = ((String) cellModel.getValue()).replaceAll("[^0-9]", "");
+				return digits.isBlank() ? null : new BigDecimal(digits);
+			}
+			return cellModel.getValue();
+		}
 		
 		if (colDataType == DisplayType.Amount || colDataType == DisplayType.Number || colDataType == DisplayType.CostPrice
 				|| colDataType == DisplayType.Quantity) {

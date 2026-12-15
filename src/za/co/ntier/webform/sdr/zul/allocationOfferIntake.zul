@@ -6,7 +6,7 @@
     <div sclass="allocation-scroll-content">
       <vlayout sclass="allocation-heading" spacing="0">
         <label sclass="formHeader" value="ALLOCATION OFFER AND INTAKE PLAN" />
-        <label value="Review your allocation, respond to the offer and plan your learner intake." />
+        <label value="@load(vm.formSubtitle)" />
       </vlayout>
 
       <div sclass="allocation-notice" visible="@load(!vm.organisationLinked)">
@@ -38,7 +38,7 @@
         <div sclass="allocation-notice allocation-query" visible="@load(vm.inQueryState)">
           <label sclass="allocation-notice-title" value="@load(vm.queryBannerTitle)" />
           <label sclass="allocation-query-comments" value="@load(vm.queryComments)" />
-          <label value="Review the response below. You can update your decision, amend your intake plan or replace the signed PDF before submitting again." />
+          <label value="@load(vm.queryInstruction)" />
         </div>
         <div sclass="allocation-notice" visible="@load(!vm.editable)">
           <label sclass="allocation-notice-title" value="@load(vm.statusLabel)" />
@@ -80,7 +80,7 @@
         <label visible="@load(vm.hasMultipleAllocations)"
             value="Each offer has its own response. You can switch offers without losing edits during this session. Save a draft before closing." />
 
-        <div sclass="allocation-notice">
+        <div sclass="allocation-notice" visible="@load(vm.includeIntakePlan)">
           <label sclass="allocation-notice-title" value="Intake plan guidance" />
           <label value="@load(vm.intakeNote)" />
           <label value="@load(vm.intakeDatesLabel)" />
@@ -147,54 +147,56 @@
             </div>
           </div>
 
-          <div sclass="sectionHeader allocation-intake-heading allocation-row">
-            <label sclass="sectionHeaderTitle" value="4. Intake Plan" />
-            <button label="Add Intake Line" iconSclass="z-icon-plus" visible="@load(vm.editable)"
-                onClick="@command('addIntakeRow')" />
-          </div>
-          <label value="Add a line for each qualification or trade and intake date. Learner counts must be positive whole numbers." />
-          <div sclass="allocation-table-scroll">
-            <grid model="@load(vm.intakeRows)" sclass="mqa-intake-table"
-                emptyMessage="No intake lines. Use Add Intake Line to create your schedule.">
-              <columns>
-                <column label="@load(vm.lineNumberLabel)" width="55px" align="center" />
-                <column label="@load(vm.tradeNameLabel)" hflex="1" />
-                <column label="@load(vm.learnerCountLabel)" width="135px" align="center" />
-                <column label="@load(vm.intakeDateLabel)" width="165px" />
-                <column label="" width="65px" align="center" />
-              </columns>
-              <template name="model" var="each">
-                <row>
-                  <label value="@load(each.lineNo)" />
-                  <combobox model="@load(vm.tradeSuggestions)" value="@bind(each.tradeName)" width="100%"
-                      autocomplete="true" autodrop="true" maxlength="255" disabled="@load(!vm.editable)"
-                      onChange="@command('onFieldChanged')" placeholder="Select or type a qualification / trade"
-                      tooltiptext="Qualification or trade name (required)">
-                    <template name="model" var="tradeItem">
-                      <comboitem label="@load(tradeItem)" value="@load(tradeItem)" />
-                    </template>
-                  </combobox>
-                  <intbox value="@bind(each.numberOfLearners)" onChange="@command('onFieldChanged')"
-                      width="100%" constraint="no negative" disabled="@load(!vm.editable)"
-                      tooltiptext="Number of learners (positive whole number)" />
-                  <datebox value="@bind(each.intakeDate)" format="dd/MM/yyyy" width="100%"
-                      disabled="@load(!vm.editable)"
-                      onChange="@command('onFieldChanged')" tooltiptext="@load(vm.financialYearRange)" />
-                  <button iconSclass="z-icon-trash" sclass="btn-circle delrow" visible="@load(vm.editable)"
-                      tooltiptext="@load(each.deleteTooltip)"
-                      onClick="@command('removeIntakeRow', row=each)" />
-                </row>
-              </template>
-              <foot>
-                <footer span="2"><label value="TOTAL NUMBER OF LEARNERS TO BE REGISTERED" /></footer>
-                <footer align="center"><label value="@load(vm.totalLearners)" /></footer>
-                <footer span="2" />
-              </foot>
-            </grid>
-          </div>
-          <div sclass="@load(vm.overAllocation ? 'allocation-notice allocation-error' : 'allocation-notice allocation-total')">
-            <label value="@load(vm.learnerTotalLabel)" sclass="allocation-notice-title" />
-            <label value="@load(vm.learnerSummary)" />
+          <div visible="@load(vm.includeIntakePlan)">
+            <div sclass="sectionHeader allocation-intake-heading allocation-row">
+              <label sclass="sectionHeaderTitle" value="4. Intake Plan" />
+              <button label="Add Intake Line" iconSclass="z-icon-plus" visible="@load(vm.editable)"
+                  onClick="@command('addIntakeRow')" />
+            </div>
+            <label value="Add a line for each qualification or trade and intake date. Learner counts must be positive whole numbers." />
+            <div sclass="allocation-table-scroll">
+              <grid model="@load(vm.intakeRows)" sclass="mqa-intake-table"
+                  emptyMessage="No intake lines. Use Add Intake Line to create your schedule.">
+                <columns>
+                  <column label="@load(vm.lineNumberLabel)" width="55px" align="center" />
+                  <column label="@load(vm.tradeNameLabel)" hflex="1" />
+                  <column label="@load(vm.learnerCountLabel)" width="135px" align="center" />
+                  <column label="@load(vm.intakeDateLabel)" width="165px" />
+                  <column label="" width="65px" align="center" />
+                </columns>
+                <template name="model" var="each">
+                  <row>
+                    <label value="@load(each.lineNo)" />
+                    <combobox model="@load(vm.tradeSuggestions)" value="@bind(each.tradeName)" width="100%"
+                        autocomplete="true" autodrop="true" maxlength="255" disabled="@load(!vm.editable)"
+                        onChange="@command('onFieldChanged')" placeholder="Select or type a qualification / trade"
+                        tooltiptext="Qualification or trade name (required)">
+                      <template name="model" var="tradeItem">
+                        <comboitem label="@load(tradeItem)" value="@load(tradeItem)" />
+                      </template>
+                    </combobox>
+                    <intbox value="@bind(each.numberOfLearners)" onChange="@command('onFieldChanged')"
+                        width="100%" constraint="no negative" disabled="@load(!vm.editable)"
+                        tooltiptext="Number of learners (positive whole number)" />
+                    <datebox value="@bind(each.intakeDate)" format="dd/MM/yyyy" width="100%"
+                        disabled="@load(!vm.editable)"
+                        onChange="@command('onFieldChanged')" tooltiptext="@load(vm.financialYearRange)" />
+                    <button iconSclass="z-icon-trash" sclass="btn-circle delrow" visible="@load(vm.editable)"
+                        tooltiptext="@load(each.deleteTooltip)"
+                        onClick="@command('removeIntakeRow', row=each)" />
+                  </row>
+                </template>
+                <foot>
+                  <footer span="2"><label value="TOTAL NUMBER OF LEARNERS TO BE REGISTERED" /></footer>
+                  <footer align="center"><label value="@load(vm.totalLearners)" /></footer>
+                  <footer span="2" />
+                </foot>
+              </grid>
+            </div>
+            <div sclass="@load(vm.overAllocation ? 'allocation-notice allocation-error' : 'allocation-notice allocation-total')">
+              <label value="@load(vm.learnerTotalLabel)" sclass="allocation-notice-title" />
+              <label value="@load(vm.learnerSummary)" />
+            </div>
           </div>
         </div>
       </div>

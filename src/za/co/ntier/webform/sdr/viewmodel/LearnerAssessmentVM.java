@@ -10,6 +10,8 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import org.adempiere.exceptions.AdempiereException;
+import org.adempiere.webui.apps.AEnv;
+import org.adempiere.webui.window.Dialog;
 import org.apache.commons.lang3.tuple.Triple;
 import org.compiere.model.MTable;
 import org.compiere.model.MUser;
@@ -22,50 +24,36 @@ import org.compiere.util.ValueNamePair;
 import org.zkoss.bind.BindUtils;
 import org.zkoss.bind.annotation.ExecutionArgParam;
 import org.zkoss.bind.annotation.Init;
-import org.zkoss.zk.ui.event.SelectEvent;
-import org.zkoss.zul.Listitem;
-import org.adempiere.webui.apps.AEnv;
-import org.adempiere.webui.window.Dialog;
 import org.zkoss.zk.ui.event.Events;
+import org.zkoss.zk.ui.event.SelectEvent;
 import org.zkoss.zul.Listbox;
+import org.zkoss.zul.Listitem;
 import org.zkoss.zul.Window;
 
 import za.co.ntier.api.model.I_ZZAssessorPerson_v;
 import za.co.ntier.api.model.I_ZZCompletedAssessments_v;
 import za.co.ntier.api.model.I_ZZLearner;
-import za.co.ntier.api.model.I_ZZLearnerLearnership;
+import za.co.ntier.api.model.I_ZZLearnerDGProgramme;
 import za.co.ntier.api.model.I_ZZLearnerLearnershipAssessments;
-import za.co.ntier.api.model.I_ZZLearnerQCTOArtisans;
 import za.co.ntier.api.model.I_ZZLearnerQCTOArtisansAssessments;
-import za.co.ntier.api.model.I_ZZLearnerQCTOLearnership;
-import za.co.ntier.api.model.I_ZZLearnerQCTOSkillsProgramme;
 import za.co.ntier.api.model.I_ZZLearnerQCTOSkillsProgrammeAssessments;
 import za.co.ntier.api.model.I_ZZLearnerQctoLearnershipAssessments;
-import za.co.ntier.api.model.I_ZZLearnerSkillsProgramme;
 import za.co.ntier.api.model.I_ZZLearnerSkillsProgrammeAssessments;
 import za.co.ntier.api.model.I_ZZLearner_v;
-import za.co.ntier.api.model.I_ZZLearnership;
 import za.co.ntier.api.model.I_ZZLearnershipUnitStandard;
 import za.co.ntier.api.model.I_ZZLinkAssessorQualification_v;
-import za.co.ntier.api.model.I_ZZQctoLearnership;
 import za.co.ntier.api.model.I_ZZQctoModule;
-import za.co.ntier.api.model.I_ZZQctoSkillsProgramme;
 import za.co.ntier.api.model.I_ZZQctoSkillsProgrammeModule;
-import za.co.ntier.api.model.I_ZZSkillsProgramme;
 import za.co.ntier.api.model.I_ZZSkillsProgrammeUnitStandard;
 import za.co.ntier.api.model.I_ZZUnitStandard;
 import za.co.ntier.api.model.I_zzlinkassessorskillsprogramme_v;
 import za.co.ntier.api.model.X_ZZAssessorPerson_v;
 import za.co.ntier.api.model.X_ZZCompletedAssessments_v;
-import za.co.ntier.api.model.X_ZZLearnerLearnership;
+import za.co.ntier.api.model.X_ZZLearnerDGProgramme;
 import za.co.ntier.api.model.X_ZZLearnerLearnershipAssessments;
-import za.co.ntier.api.model.X_ZZLearnerQCTOArtisans;
 import za.co.ntier.api.model.X_ZZLearnerQCTOArtisansAssessments;
-import za.co.ntier.api.model.X_ZZLearnerQCTOLearnership;
-import za.co.ntier.api.model.X_ZZLearnerQCTOSkillsProgramme;
 import za.co.ntier.api.model.X_ZZLearnerQCTOSkillsProgrammeAssessments;
 import za.co.ntier.api.model.X_ZZLearnerQctoLearnershipAssessments;
-import za.co.ntier.api.model.X_ZZLearnerSkillsProgramme;
 import za.co.ntier.api.model.X_ZZLearnerSkillsProgrammeAssessments;
 import za.co.ntier.api.model.X_ZZLearner_v;
 import za.co.ntier.api.model.X_ZZLearnership;
@@ -148,65 +136,96 @@ public class LearnerAssessmentVM extends StepAppVM{
 	X_ZZLearner_v learnerSelected;
 	
 	boolean isInterventionQCTOArtisans() {
-		return "QCTO Artisans".equals(selectedIntervention.getValue());
+		return selectedIntervention != null && "QCTO Artisans".equals(selectedIntervention.getValue());
 	}
 	
 	boolean isInterventionQCTOLearnerships() {
-		return "QCTO Learnerships".equals(selectedIntervention.getValue());
+		return selectedIntervention != null && "QCTO Learnerships".equals(selectedIntervention.getValue());
 	}
 	
 	boolean isInterventionQCTOSkills() {
-		return "QCTO Skills Programmes".equals(selectedIntervention.getValue());
+		return selectedIntervention != null && "QCTO Skills Programmes".equals(selectedIntervention.getValue());
 	}
 	
 	
 	boolean isInterventionSkillsProgrammes() {
-		return "Skills Programmes".equals(selectedIntervention.getValue());
+		return selectedIntervention != null && "Skills Programmes".equals(selectedIntervention.getValue());
 	}
 	boolean isInterventionLearnerships()
 	{
-		return "Learnerships".equals(selectedIntervention.getValue());
+		return selectedIntervention != null && "Learnerships".equals(selectedIntervention.getValue());
 	}
-	
-	private String getSdpColumnForIntervention() {
-		if (isInterventionLearnerships())
-			return I_ZZLearnerLearnership.Table_Name + "." + I_ZZLearnerLearnership.COLUMNNAME_ZZ_SDP_ID;
-		if (isInterventionSkillsProgrammes())
-			return I_ZZLearnerSkillsProgramme.Table_Name + "." + I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZ_SDP_ID;
-		if (isInterventionQCTOLearnerships())
-			return I_ZZLearnerQCTOLearnership.Table_Name + "." + I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZ_SDP_ID;
-		if (isInterventionQCTOSkills())
-			return I_ZZLearnerQCTOSkillsProgramme.Table_Name + "." + I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZ_SDP_ID;
-		return null;
-	}
+
+	private static final List<String> SUPPORTED_INTERVENTIONS = List.of(
+			"Learnerships",
+			"Skills Programmes",
+			"QCTO Learnerships",
+			"QCTO Skills Programmes",
+			"QCTO Artisans");
+
+	private static final List<String> SUPPORTED_PROGRAM_TYPES = List.of(
+			X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_Learnership,
+			X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_SkillsProgramme,
+			X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOLearnership,
+			X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOSkillsProgramme,
+			X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOArtisans);
 
 	private String buildSdpLearnerFilter() {
 		if (adminBpId <= 0) return "1=0";
-		
+
+		String supportedTypes = SUPPORTED_PROGRAM_TYPES.stream()
+				.map(t -> "'" + t + "'")
+				.collect(Collectors.joining(", "));
+
 		return String.format(
 			I_ZZLearner_v.COLUMNNAME_ZZLearner_ID + " IN (" +
-			"(SELECT " + I_ZZLearnerLearnership.COLUMNNAME_ZZLearner_ID + " FROM " + I_ZZLearnerLearnership.Table_Name + " WHERE " + I_ZZLearnerLearnership.COLUMNNAME_ZZ_SDP_ID + " = %d) " +
-			"UNION " +
-			"(SELECT " + I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZLearner_ID + " FROM " + I_ZZLearnerSkillsProgramme.Table_Name + " WHERE " + I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZ_SDP_ID + " = %d) " +
-			"UNION " +
-			"(SELECT " + I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZLearner_ID + " FROM " + I_ZZLearnerQCTOLearnership.Table_Name + " WHERE " + I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZ_SDP_ID + " = %d) " +
-			"UNION " +
-			"(SELECT " + I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZLearner_ID + " FROM " + I_ZZLearnerQCTOSkillsProgramme.Table_Name + " WHERE " + I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZ_SDP_ID + " = %d) " +
-			"UNION " +
-			"(SELECT " + I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZLearner_ID + " FROM " + I_ZZLearnerQCTOArtisans.Table_Name + " WHERE " + I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZ_SDP_ID + " = %d)" +
-			")", adminBpId, adminBpId, adminBpId, adminBpId, adminBpId);
+			"SELECT " + I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearner_ID +
+			" FROM " + I_ZZLearnerDGProgramme.Table_Name +
+			" WHERE " + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID + " = %d" +
+			" AND " + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_DocStatus + " = '%s'" +
+			" AND " + I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramType + " IN (%s)" +
+			" AND (" + I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type + " IS NULL OR "
+			+ I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type + " <> '%s'))",
+			adminBpId, X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Registered, supportedTypes,
+			X_ZZLearnerDGProgramme.ZZ_AGENT_PROGRAMME_TYPE_NonMQASkillsProgramme);
 	}
 
-	X_ZZLearnerQCTOArtisans learnerQCTOArtisans;
+	private String getProgramTypeForIntervention() {
+		if (isInterventionQCTOArtisans())
+			return X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOArtisans;
+		if (isInterventionQCTOLearnerships())
+			return X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOLearnership;
+		if (isInterventionQCTOSkills())
+			return X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_QCTOSkillsProgramme;
+		if (isInterventionSkillsProgrammes())
+			return X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_SkillsProgramme;
+		if (isInterventionLearnerships())
+			return X_ZZLearnerDGProgramme.ZZPROGRAMTYPE_Learnership;
+		return null;
+	}
+
+	private int parseProgramId(String rawId) {
+		if (rawId == null || rawId.isBlank()) {
+			return 0;
+		}
+		try {
+			return Integer.parseInt(rawId.trim());
+		} catch (NumberFormatException e) {
+			log.log(Level.WARNING, "Invalid zzlearnerprogram_id: " + rawId, e);
+			return 0;
+		}
+	}
+
+	private int getCurrentDGProgrammeId() {
+		return learnerDGProgramme != null ? learnerDGProgramme.getZZLearnerDGProgramme_ID() : 0;
+	}
+
+	X_ZZLearnerDGProgramme learnerDGProgramme;
+	TableModel tmLearnerDGProgramme;
+
 	X_ZZQctoLearnership qctoArtisans;
-	
-	X_ZZLearnerQCTOLearnership learnerQCTOLearnership;
 	X_ZZQctoLearnership qctoLearnership;
-	
-	X_ZZLearnerLearnership			learnerLearnership;
-	X_ZZLearnership					learnership;
-	
-	X_ZZLearnerQCTOSkillsProgramme learnerQCTOSkills;
+	X_ZZLearnership learnership;
 	X_ZZQctoSkillsProgramme qctoSkills;
 	
 	public void initLearnerSelection(){
@@ -237,10 +256,14 @@ public class LearnerAssessmentVM extends StepAppVM{
 		});
 		
 		
+		List<ValueNamePair> supportedInterventions = MasterUtil.getLkpInterventionList().stream()
+				.filter(vnp -> SUPPORTED_INTERVENTIONS.contains(vnp.getValue()))
+				.collect(Collectors.toList());
+
 		ListColumnModel<ValueNamePair> interventionListCol = ListCellModel.getListColumnModel(
 				Msg.getElement(Env.getCtx(), "ZZInterventionList")
 				, null
-				, MasterUtil.getLkpInterventionList()
+				, supportedInterventions
 				, title -> {return title.getName();}
 				, title -> {return title.getValue();}
 			);
@@ -262,21 +285,8 @@ public class LearnerAssessmentVM extends StepAppVM{
 			
 		});
 		
-		actionCol.setEventHandle((event, cellMoqctoArtisansdel) -> {
-			if (isInterventionQCTOArtisans()) {
-				showInfoPanelForIntervention(I_ZZLearnerQCTOArtisans.Table_Name, I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZLearnerQCTOArtisans_ID);
-				
-			}else if (isInterventionQCTOLearnerships()) {
-				showInfoPanelForIntervention(I_ZZLearnerQCTOLearnership.Table_Name, I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZLearnerQCTOLearnership_ID);
-				
-			}else if (isInterventionQCTOSkills()) {
-				showInfoPanelForIntervention(I_ZZLearnerQCTOSkillsProgramme.Table_Name, I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZLearnerQCTOSkillsProgramme_ID);
-				
-			} else if (isInterventionSkillsProgrammes()) {
-				showInfoPanelForIntervention(I_ZZLearnerSkillsProgramme.Table_Name, I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZLearnerSkillsProgramme_ID);
-			} else if (isInterventionLearnerships()) {
-				showInfoPanelForIntervention(I_ZZLearnerLearnership.Table_Name, I_ZZLearnerLearnership.COLUMNNAME_ZZLearnerLearnership_ID);
-			}
+		actionCol.setEventHandle((event, cellModel) -> {
+			showInfoPanelForIntervention();
 		});
 		
 		tmLearnerSelection = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearner_v.Table_Name);
@@ -326,17 +336,36 @@ public class LearnerAssessmentVM extends StepAppVM{
 		tmLearnerSelectionInfo.setSclass("srd-LearnerAssessment-selectLearnerInfo");
 		tmLearnerSelectionInfo.init();
 	}
-	void showInfoPanelForIntervention(String tableName, String columnId) {
-		String whereClause = I_ZZLearner_v.COLUMNNAME_ZZLearner_ID + " = " + learnerSelected.getZZLearner_ID();
-		
-		if (adminBpId > 0) {
-			String sdpColumn = getSdpColumnForIntervention();
-			if (sdpColumn != null) {
-				whereClause += " AND " + sdpColumn + " = " + adminBpId;
-			}
+	void showInfoPanelForIntervention() {
+		if (learnerSelected == null) {
+			Dialog.warn(0, "Warning", "Please select a learner first.");
+			return;
+		}
+		String programType = getProgramTypeForIntervention();
+		if (programType == null) {
+			Dialog.warn(0, "Warning", "Unsupported intervention selected.");
+			return;
 		}
 
-		List<PO> records = new Query(Env.getCtx(), tableName, whereClause, null)
+		StringBuilder whereClause = new StringBuilder()
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearner_ID).append(" = ? AND ")
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramType).append(" = ? AND ")
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_DocStatus).append(" = ? AND (")
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type).append(" IS NULL OR ")
+				.append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Agent_Programme_Type).append(" <> ?)");
+		List<Object> params = new ArrayList<>();
+		params.add(learnerSelected.getZZLearner_ID());
+		params.add(programType);
+		params.add(X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Registered);
+		params.add(X_ZZLearnerDGProgramme.ZZ_AGENT_PROGRAMME_TYPE_NonMQASkillsProgramme);
+
+		if (adminBpId > 0) {
+			whereClause.append(" AND ").append(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID).append(" = ?");
+			params.add(adminBpId);
+		}
+
+		List<PO> records = new Query(Env.getCtx(), I_ZZLearnerDGProgramme.Table_Name, whereClause.toString(), null)
+				.setParameters(params)
 				.setOnlyActiveRecords(true)
 				.list();
 		if (records == null || records.isEmpty()) {
@@ -383,27 +412,24 @@ public class LearnerAssessmentVM extends StepAppVM{
 		if (record == null)
 			return "";
 		try {
-			if (isInterventionQCTOArtisans() || isInterventionQCTOLearnerships()) {
-				int progId = record.get_ValueAsInt("ZZQctoLearnership_ID");
-				if (progId > 0) {
+			String code = record.get_ValueAsString(I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramCode);
+			String title = record.get_ValueAsString(I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramTitle);
+			if ((code != null && !code.isBlank()) || (title != null && !title.isBlank())) {
+				return (code != null ? code : "") + (code != null && !code.isBlank() && title != null && !title.isBlank() ? " - " : "") + (title != null ? title : "");
+			}
+
+			int progId = parseProgramId(record.get_ValueAsString(I_ZZLearnerDGProgramme.COLUMNNAME_zzlearnerprogram_id));
+			if (progId > 0) {
+				if (isInterventionQCTOArtisans() || isInterventionQCTOLearnerships()) {
 					X_ZZQctoLearnership prog = new X_ZZQctoLearnership(Env.getCtx(), progId, null);
 					return prog.getZZLearnershipCode() + " - " + prog.getZZLearnershipTitle();
-				}
-			} else if (isInterventionQCTOSkills()) {
-				int progId = record.get_ValueAsInt("ZZQctoSkillsProgramme_ID");
-				if (progId > 0) {
+				} else if (isInterventionQCTOSkills()) {
 					X_ZZQctoSkillsProgramme prog = new X_ZZQctoSkillsProgramme(Env.getCtx(), progId, null);
 					return prog.getZZSkillsProgrammeCode() + " - " + prog.getZZSkillsProgrammeTitle();
-				}
-			} else if (isInterventionSkillsProgrammes()) {
-				int progId = record.get_ValueAsInt("ZZSkillsProgramme_ID");
-				if (progId > 0) {
+				} else if (isInterventionSkillsProgrammes()) {
 					X_ZZSkillsProgramme prog = new X_ZZSkillsProgramme(Env.getCtx(), progId, null);
 					return prog.getZZSkillsProgrammeCode() + " - " + prog.getZZSkillsProgrammeTitle();
-				}
-			} else if (isInterventionLearnerships()) {
-				int progId = record.get_ValueAsInt("ZZLearnership_ID");
-				if (progId > 0) {
+				} else if (isInterventionLearnerships()) {
 					X_ZZLearnership prog = new X_ZZLearnership(Env.getCtx(), progId, null);
 					return prog.getZZLearnershipCode() + " - " + prog.getZZLearnershipTitle();
 				}
@@ -413,48 +439,58 @@ public class LearnerAssessmentVM extends StepAppVM{
 		}
 		return record.toString();
 	}
+
+	private void initLearnerDGProgramme() {
+		List<ColumnModel> cols = new ArrayList<>();
+
+		cols.add(CellModel.getColModelForLabel(
+				MasterUtil.getNameOfColTranslated(I_ZZLearnerDGProgramme.Table_Name, I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramCode),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramCode)
+				.setTableName(I_ZZLearnerDGProgramme.Table_Name));
+
+		cols.add(CellModel.getColModelForLabel(
+				MasterUtil.getNameOfColTranslated(I_ZZLearnerDGProgramme.Table_Name, I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramTitle),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZProgramTitle)
+				.setTableName(I_ZZLearnerDGProgramme.Table_Name));
+
+		cols.add(getStudentColumnModel());
+		cols.add(getStudentIdColumnModel());
+
+		cols.add(DateCellModel.getDateColumnModel(
+				MasterUtil.getNameOfColTranslated(I_ZZLearnerDGProgramme.Table_Name, I_ZZLearnerDGProgramme.COLUMNNAME_ZZCommencementDate),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZCommencementDate)
+				.setTableName(I_ZZLearnerDGProgramme.Table_Name).setReadonly(true));
+
+		cols.add(DateCellModel.getDateColumnModel(
+				MasterUtil.getNameOfColTranslated(I_ZZLearnerDGProgramme.Table_Name, I_ZZLearnerDGProgramme.COLUMNNAME_ZZCompletionDate),
+				I_ZZLearnerDGProgramme.COLUMNNAME_ZZCompletionDate)
+				.setTableName(I_ZZLearnerDGProgramme.Table_Name).setReadonly(true));
+
+		tmLearnerDGProgramme = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerDGProgramme.Table_Name);
+		tmLearnerDGProgramme.setViewModel(ViewType.VIEW_GRID);
+		tmLearnerDGProgramme.setSclass("srd-LearnerAssessment-learnerLearnership");
+	}
 	
 	void showAssessmentSteo(int id) {
+		learnerDGProgramme = new X_ZZLearnerDGProgramme(Env.getCtx(), id, null);
+		int masterProgramId = parseProgramId(learnerDGProgramme.getzzlearnerprogram_id());
+		int dgProgrammeId = learnerDGProgramme.getZZLearnerDGProgramme_ID();
+
+		if (tmLearnerDGProgramme == null) {
+			initLearnerDGProgramme();
+		}
+		tmLearnerDGProgramme.resetMultiPo(List.of(List.of(learnerDGProgramme)));
+
 		if (isInterventionQCTOArtisans()) {
-			learnerQCTOArtisans = new X_ZZLearnerQCTOArtisans(Env.getCtx(), id, null);
-			qctoArtisans = new X_ZZQctoLearnership(Env.getCtx(), learnerQCTOArtisans.getZZQctoLearnership_ID(), null);
-			if (tmLearnerQCTOArtisans == null)
-				initLearnerQCTOArtisans();
-			
-			tmLearnerQCTOArtisans.resetMultiPo(List.of(List.of(learnerQCTOArtisans, qctoArtisans)));
-		}else if (isInterventionQCTOLearnerships()) {
-			learnerQCTOLearnership = new X_ZZLearnerQCTOLearnership(Env.getCtx(), id, null);
-			qctoLearnership = new X_ZZQctoLearnership(Env.getCtx(), learnerQCTOLearnership.getZZQctoLearnership_ID(), null);
-			if (tmLearnerQCTOLearnerships == null)
-				initLearnerQCTOLearnership();
-			
-			tmLearnerQCTOLearnerships.resetMultiPo(List.of(List.of(learnerQCTOLearnership, qctoLearnership)));
-		}else if (isInterventionQCTOSkills()) {
-			learnerQCTOSkills = new X_ZZLearnerQCTOSkillsProgramme(Env.getCtx(), id, null);
-			qctoSkills = new X_ZZQctoSkillsProgramme(Env.getCtx(), learnerQCTOSkills.getZZQctoSkillsProgramme_ID(), null);
-			
-			if (tmLearnerQCTOSkills == null)
-				initLearnerQCTOSkills();
-			
-			tmLearnerQCTOSkills.resetMultiPo(List.of(List.of(learnerQCTOSkills, qctoSkills)));
-			
+			qctoArtisans = masterProgramId > 0 ? new X_ZZQctoLearnership(Env.getCtx(), masterProgramId, null) : null;
+		} else if (isInterventionQCTOLearnerships()) {
+			qctoLearnership = masterProgramId > 0 ? new X_ZZQctoLearnership(Env.getCtx(), masterProgramId, null) : null;
+		} else if (isInterventionQCTOSkills()) {
+			qctoSkills = masterProgramId > 0 ? new X_ZZQctoSkillsProgramme(Env.getCtx(), masterProgramId, null) : null;
 		} else if (isInterventionSkillsProgrammes()) {
-			learnerSkillsProgramme = new X_ZZLearnerSkillsProgramme(Env.getCtx(), id, null);
-			skillsProgramme = new X_ZZSkillsProgramme(Env.getCtx(), learnerSkillsProgramme.getZZSkillsProgramme_ID(), null);
-			
-			if (tmLearnerSkillsProgrammes == null)
-				initLearnerSkillsProgrammes();
-			
-			tmLearnerSkillsProgrammes.resetMultiPo(List.of(List.of(learnerSkillsProgramme, skillsProgramme)));
-			
-
+			skillsProgramme = masterProgramId > 0 ? new X_ZZSkillsProgramme(Env.getCtx(), masterProgramId, null) : null;
 		} else if (isInterventionLearnerships()) {
-			learnerLearnership = new X_ZZLearnerLearnership(Env.getCtx(), id, null);
-			learnership = new X_ZZLearnership(Env.getCtx(), learnerLearnership.getZZLearnership_ID(), null);
-			if (tmLearnerLearnerships == null)
-				initLearnerLearnership();
-
-			tmLearnerLearnerships.resetMultiPo(List.of(List.of(learnerLearnership, learnership)));
+			learnership = masterProgramId > 0 ? new X_ZZLearnership(Env.getCtx(), masterProgramId, null) : null;
 		}
 		
 		initAssessmentParam();
@@ -470,7 +506,12 @@ public class LearnerAssessmentVM extends StepAppVM{
 						, X_ZZQctoLearnershipModule.Table_Name
 						, X_ZZQctoLearnershipModule.COLUMNNAME_ZZQctoLearnership_ID
 						)
-					,learnerQCTOLearnership.getZZQctoLearnership_ID());
+					, qctoLearnership != null ? qctoLearnership.getZZQctoLearnership_ID() : 0);
+
+			if (moduleIds.length == 0) {
+				tmQctoLearnershipAssessments.resetMultiPo(new ArrayList<>());
+				return;
+			}
 			
 			List<Object> ids = Arrays.stream(moduleIds).boxed().collect(Collectors.toList());
 			String placeholders = MasterUtil.createPlaceHoldForInClause(ids);
@@ -487,11 +528,11 @@ public class LearnerAssessmentVM extends StepAppVM{
 					String.format("%s IN (%s) AND %s = ?"
 							, X_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZQctoModule_ID
 							, placeholders
-							, X_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZLearnerQCTOLearnership_ID
+							, I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID
 							), null);
 			
 			List<Object> learnerAssessmentsParas = new ArrayList<Object>(ids);
-			learnerAssessmentsParas.add(learnerQCTOLearnership.getZZLearnerQCTOLearnership_ID());
+			learnerAssessmentsParas.add(dgProgrammeId);
 			learnerAssessmentsQuery.setParameters(learnerAssessmentsParas);
 			List<PO> learnerAssessments = learnerAssessmentsQuery.list();
 			
@@ -513,8 +554,13 @@ public class LearnerAssessmentVM extends StepAppVM{
 
 			int[] moduleIds = DB.getIDsEx(null, String.format(	"SELECT %s FROM %s WHERE %s = ?", X_ZZQctoModule.COLUMNNAME_ZZQctoModule_ID,
 																X_ZZQctoLearnershipModule.Table_Name,
-																X_ZZQctoLearnershipModule.COLUMNNAME_ZZQctoLearnership_ID), learnerQCTOArtisans
-																																				.getZZQctoLearnership_ID());
+																X_ZZQctoLearnershipModule.COLUMNNAME_ZZQctoLearnership_ID),
+																qctoArtisans != null ? qctoArtisans.getZZQctoLearnership_ID() : 0);
+
+			if (moduleIds.length == 0) {
+				tmQctoArtisansAssessments.resetMultiPo(new ArrayList<>());
+				return;
+			}
 
 			List<Object> ids = Arrays.stream(moduleIds).boxed().collect(Collectors.toList());
 			String placeholders = MasterUtil.createPlaceHoldForInClause(ids);
@@ -530,11 +576,11 @@ public class LearnerAssessmentVM extends StepAppVM{
 																																String.format(	"%s IN (%s) AND %s = ?",
 																																				X_ZZLearnerQCTOArtisansAssessments.COLUMNNAME_ZZQctoModule_ID,
 																																				placeholders,
-																																				X_ZZLearnerQCTOArtisansAssessments.COLUMNNAME_ZZLearnerQCTOArtisans_ID),
+																																				I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID),
 																																null);
 
 			List<Object> learnerAssessmentsParas = new ArrayList<Object>(ids);
-			learnerAssessmentsParas.add(learnerQCTOArtisans.getZZLearnerQCTOArtisans_ID());
+			learnerAssessmentsParas.add(dgProgrammeId);
 			learnerAssessmentsQuery.setParameters(learnerAssessmentsParas);
 			List<PO> learnerAssessments = learnerAssessmentsQuery.list();
 
@@ -555,8 +601,13 @@ public class LearnerAssessmentVM extends StepAppVM{
 
 			int[] moduleIds = DB.getIDsEx(null, String.format(	"SELECT %s FROM %s WHERE %s = ?", I_ZZQctoSkillsProgrammeModule.COLUMNNAME_ZZQctoModule_ID,
 																I_ZZQctoSkillsProgrammeModule.Table_Name,
-																I_ZZQctoSkillsProgrammeModule.COLUMNNAME_ZZQctoSkillsProgramme_ID), learnerQCTOSkills
-																																						.getZZQctoSkillsProgramme_ID());
+																I_ZZQctoSkillsProgrammeModule.COLUMNNAME_ZZQctoSkillsProgramme_ID),
+																qctoSkills != null ? qctoSkills.getZZQctoSkillsProgramme_ID() : 0);
+
+			if (moduleIds.length == 0) {
+				tmQCTOSkillsAssessments.resetMultiPo(new ArrayList<>());
+				return;
+			}
 
 			List<Object> ids = Arrays.stream(moduleIds).boxed().collect(Collectors.toList());
 			String placeholders = MasterUtil.createPlaceHoldForInClause(ids);
@@ -572,11 +623,11 @@ public class LearnerAssessmentVM extends StepAppVM{
 																																		String.format(	"%s IN (%s) AND %s = ?",
 																																						I_ZZLearnerQCTOSkillsProgrammeAssessments.COLUMNNAME_ZZQctoModule_ID,
 																																						placeholders,
-																																						I_ZZLearnerQCTOSkillsProgrammeAssessments.COLUMNNAME_ZZLearnerQCTOSkillsProgramme_ID),
+																																						I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID),
 																																		null);
 
 			List<Object> learnerAssessmentsParas = new ArrayList<Object>(ids);
-			learnerAssessmentsParas.add(learnerQCTOSkills.getZZLearnerQCTOSkillsProgramme_ID());
+			learnerAssessmentsParas.add(dgProgrammeId);
 			learnerAssessmentsQuery.setParameters(learnerAssessmentsParas);
 			List<PO> learnerAssessments = learnerAssessmentsQuery.list();
 
@@ -595,7 +646,13 @@ public class LearnerAssessmentVM extends StepAppVM{
 
 			int[] moduleIds = DB.getIDsEx(null, String.format(	"SELECT %s FROM %s WHERE %s = ?", I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZUnitStandard_ID,
 																I_ZZSkillsProgrammeUnitStandard.Table_Name,
-																I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZSkillsProgramme_ID), learnerSkillsProgramme.getZZSkillsProgramme_ID());
+																I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZSkillsProgramme_ID),
+																skillsProgramme != null ? skillsProgramme.getZZSkillsProgramme_ID() : 0);
+
+			if (moduleIds.length == 0) {
+				tmSkillsProgrammeAssessments.resetMultiPo(new ArrayList<>());
+				return;
+			}
 
 			List<Object> ids = Arrays.stream(moduleIds).boxed().collect(Collectors.toList());
 			String placeholders = MasterUtil.createPlaceHoldForInClause(ids);
@@ -613,7 +670,7 @@ public class LearnerAssessmentVM extends StepAppVM{
 																															placeholders,
 																															I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZSkillsProgramme_ID), null);
 			List<Object> junctionParas = new ArrayList<Object>(ids);
-			junctionParas.add(learnerSkillsProgramme.getZZSkillsProgramme_ID());
+			junctionParas.add(skillsProgramme != null ? skillsProgramme.getZZSkillsProgramme_ID() : 0);
 			junctionQuery.setParameters(junctionParas);
 			List<PO> junctions = junctionQuery.list();
 
@@ -621,11 +678,11 @@ public class LearnerAssessmentVM extends StepAppVM{
 																											String.format(	"%s IN (%s) AND %s = ?",
 																															I_ZZLearnerSkillsProgrammeAssessments.COLUMNNAME_ZZUnitStandard_ID,
 																															placeholders,
-																															I_ZZLearnerSkillsProgrammeAssessments.COLUMNNAME_ZZLearnerSkillsProgramme_ID),
+																															I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID),
 																															null);
 
 			List<Object> learnerAssessmentsParas = new ArrayList<Object>(ids);
-			learnerAssessmentsParas.add(learnerSkillsProgramme.getZZLearnerSkillsProgramme_ID());
+			learnerAssessmentsParas.add(dgProgrammeId);
 			learnerAssessmentsQuery.setParameters(learnerAssessmentsParas);
 			List<PO> learnerAssessments = learnerAssessmentsQuery.list();
 
@@ -668,23 +725,25 @@ public class LearnerAssessmentVM extends StepAppVM{
 				initLearnershipAssessments();
 			}
 
-			List<X_ZZLearnershipUnitStandard> mods = new Query(Env.getCtx(), I_ZZLearnershipUnitStandard.Table_Name, "ZZLearnership_ID=?", null)
-																																				.setParameters(learnership.getZZLearnership_ID())
-																																				.list();
+			List<X_ZZLearnershipUnitStandard> mods = learnership != null
+					? new Query(Env.getCtx(), I_ZZLearnershipUnitStandard.Table_Name, I_ZZLearnershipUnitStandard.COLUMNNAME_ZZLearnership_ID + "=?", null)
+							.setParameters(learnership.getZZLearnership_ID())
+							.list()
+					: new ArrayList<>();
 
 			List<List<PO>> loadSavedDatas = new ArrayList<>();
 			for (X_ZZLearnershipUnitStandard mod : mods)
 			{
 				X_ZZLearnerLearnershipAssessments ass = new Query(	Env.getCtx(), I_ZZLearnerLearnershipAssessments.Table_Name,
-																	"ZZLearnerLearnership_ID=? AND ZZUnitStandard_ID=?", null)
-																																.setParameters(	learnerLearnership.getZZLearnerLearnership_ID(),
+																	I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID + "=? AND " + I_ZZLearnerLearnershipAssessments.COLUMNNAME_ZZUnitStandard_ID + "=?", null)
+																																.setParameters(	dgProgrammeId,
 																																				mod.getZZUnitStandard_ID())
 																																.first();
 
 				if (ass == null)
 				{
 					ass = new X_ZZLearnerLearnershipAssessments(Env.getCtx(), 0, null);
-					ass.setZZLearnerLearnership_ID(learnerLearnership.getZZLearnerLearnership_ID());
+					ass.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, dgProgrammeId);
 					ass.setZZUnitStandard_ID(mod.getZZUnitStandard_ID());
 				}
 
@@ -740,116 +799,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 		return studentIdCol;
 	}
 
-	TableModel tmLearnerQCTOArtisans;
-	public void initLearnerQCTOArtisans() {
-		List<ColumnModel> cols = new ArrayList<>();
-
-		ColumnModel col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoLearnership.Table_Name, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipCode)
-				, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipCode
-				).setTableName(I_ZZQctoLearnership.Table_Name);
-		cols.add(col);
-		
-		col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoLearnership.Table_Name, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipTitle)
-				, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipTitle
-				).setTableName(I_ZZQctoLearnership.Table_Name);
-		cols.add(col);
-		
-		cols.add(getStudentColumnModel());
-
-		cols.add(getStudentIdColumnModel());
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOArtisans.Table_Name, I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZCommencementDate)
-				, I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZCommencementDate
-				).setTableName(I_ZZLearnerQCTOArtisans.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOArtisans.Table_Name, I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZCompletionDate)
-				, I_ZZLearnerQCTOArtisans.COLUMNNAME_ZZCompletionDate
-				).setTableName(I_ZZLearnerQCTOArtisans.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		tmLearnerQCTOArtisans = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerQCTOArtisans.Table_Name);
-		tmLearnerQCTOArtisans.setViewModel(ViewType.VIEW_GRID);
-		tmLearnerQCTOArtisans.setSclass("srd-LearnerAssessment-learnerQCTOArtisans");
-	}
-	
-	public void initLearnerQCTOLearnership() {
-		List<ColumnModel> cols = new ArrayList<>();
-
-		ColumnModel col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoLearnership.Table_Name, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipCode)
-				, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipCode
-				).setTableName(I_ZZQctoLearnership.Table_Name);
-		cols.add(col);
-		
-		col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoLearnership.Table_Name, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipTitle)
-				, I_ZZQctoLearnership.COLUMNNAME_ZZLearnershipTitle
-				).setTableName(I_ZZQctoLearnership.Table_Name);
-		cols.add(col);
-		
-		cols.add(getStudentColumnModel());
-
-		cols.add(getStudentIdColumnModel());
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOLearnership.Table_Name, I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZCommencementDate)
-				, I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZCommencementDate
-				).setTableName(I_ZZLearnerQCTOLearnership.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOLearnership.Table_Name, I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZCompletionDate)
-				, I_ZZLearnerQCTOLearnership.COLUMNNAME_ZZCompletionDate
-				).setTableName(I_ZZLearnerQCTOLearnership.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		tmLearnerQCTOLearnerships = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerQCTOLearnership.Table_Name);
-		tmLearnerQCTOLearnerships.setViewModel(ViewType.VIEW_GRID);
-		tmLearnerQCTOLearnerships.setSclass("srd-LearnerAssessment-learnerQCTOLearnership");
-	}
-	
-	public void initLearnerQCTOSkills() {
-		List<ColumnModel> cols = new ArrayList<>();
-
-		ColumnModel col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoSkillsProgramme.Table_Name, I_ZZQctoSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode)
-				, I_ZZQctoSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode
-				).setTableName(I_ZZQctoSkillsProgramme.Table_Name);
-		cols.add(col);
-		
-		col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZQctoSkillsProgramme.Table_Name, I_ZZQctoSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeTitle)
-				, I_ZZQctoSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeTitle
-				).setTableName(I_ZZQctoSkillsProgramme.Table_Name);
-		cols.add(col);
-		
-		cols.add(getStudentColumnModel());
-
-		cols.add(getStudentIdColumnModel());
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOSkillsProgramme.Table_Name, I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZCommencementDate)
-				, I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZCommencementDate
-				).setTableName(I_ZZLearnerQCTOSkillsProgramme.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerQCTOSkillsProgramme.Table_Name, I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZCompletionDate)
-				, I_ZZLearnerQCTOSkillsProgramme.COLUMNNAME_ZZCompletionDate
-				).setTableName(I_ZZLearnerQCTOSkillsProgramme.Table_Name).setReadonly(true);
-		cols.add(col);
-		
-		tmLearnerQCTOSkills = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerQCTOSkillsProgramme.Table_Name);
-		tmLearnerQCTOSkills.setViewModel(ViewType.VIEW_GRID);
-		tmLearnerQCTOSkills.setSclass("srd-LearnerAssessment-learnerQCTOSkill");
-		
-	}
-	
 	public static void setupAssessorSearchCol(ValueAdaptColumnModel chooseAssessorCol, String where) {
 		chooseAssessorCol.setEventHandle((event, cellModel) -> {
 			InfoPanelPara para = InfoPanelPara.getInstance(
@@ -987,38 +936,31 @@ public class LearnerAssessmentVM extends StepAppVM{
 					populateAssessmentSummaryFields();
 
 					X_ZZCompletedAssessments_v summary = new Query(Env.getCtx(), I_ZZCompletedAssessments_v.Table_Name, 
-							I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerQCTOArtisans_ID + "=?", null)
-							.setParameters(learnerQCTOArtisans.get_ID()).first();
+							I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID + "=?", null)
+							.setParameters(getCurrentDGProgrammeId()).first();
 					
 					boolean meetsRequirements = summary != null && summary.ismet_requirements();
-					String currentStatus = learnerQCTOArtisans.getZZ_DocStatus();
+					String currentStatus = learnerDGProgramme.getZZ_CertificateStatus();
 					
 					if (meetsRequirements)
 					{
-						if (!X_ZZLearner_v.ZZ_DOCSTATUS_Completed.equals(currentStatus))
+						if (!X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Completed.equals(currentStatus))
 						{
-							learnerQCTOArtisans.setZZ_DocStatus(X_ZZLearner_v.ZZ_DOCSTATUS_Completed);
-							learnerQCTOArtisans.setZZEnrolmentStatusReason(X_ZZLearnerQCTOArtisans.ZZENROLMENTSTATUSREASON_MetRequirements);
-							learnerQCTOArtisans.saveEx();
+							learnerDGProgramme.setZZ_CertificateStatus(X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Completed);
+							learnerDGProgramme.saveEx();
 							
-							if (tmLearnerQCTOArtisans != null) {
-								tmLearnerQCTOArtisans.syncDaoToUI();
+							if (tmLearnerDGProgramme != null) {
+								tmLearnerDGProgramme.syncDaoToUI();
 							}
 						}
 					}
-					else
+					else if (!X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Draft.equals(currentStatus))
 					{
-						if (!X_ZZLearner_v.ZZ_DOCSTATUS_Draft.equals(currentStatus))
-						{
-							learnerQCTOArtisans.setZZ_DocStatus(X_ZZLearner_v.ZZ_DOCSTATUS_Draft);
-							if (X_ZZLearnerQCTOArtisans.ZZENROLMENTSTATUSREASON_MetRequirements.equals(learnerQCTOArtisans.getZZEnrolmentStatusReason())) {
-								learnerQCTOArtisans.setZZEnrolmentStatusReason(null);
-							}
-							learnerQCTOArtisans.saveEx();
-							
-							if (tmLearnerQCTOArtisans != null) {
-								tmLearnerQCTOArtisans.syncDaoToUI();
-							}
+						learnerDGProgramme.setZZ_CertificateStatus(X_ZZLearnerDGProgramme.ZZ_DOCSTATUS_Draft);
+						learnerDGProgramme.saveEx();
+						
+						if (tmLearnerDGProgramme != null) {
+							tmLearnerDGProgramme.syncDaoToUI();
 						}
 					}
 
@@ -1046,7 +988,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 				"Assessor", 
 				I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_Assessor_ID, 
 				CellModel.SEARCH_CELL);
-		chooseAssessorCol.setShowTitle(false);
 		chooseAssessorCol.required();
 		
 		cols.add(chooseAssessorCol);
@@ -1055,7 +996,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 				MasterUtil.getNameOfColTranslated(I_ZZLearnerQctoLearnershipAssessments.Table_Name, I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZAssessmentDate)
 				, I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZAssessmentDate
 				).setTableName(I_ZZLearnerQctoLearnershipAssessments.Table_Name).required();
-		assessmentDate.setShowTitle(false);
 		cols.add(assessmentDate);
 		
 		creditsReqCol = CellModel.getColModelForGenericCell("Credits Required", null, CellModel.TEXT_CELL).setReadonly(true);
@@ -1068,7 +1008,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 				"Moderator", 
 				I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_Moderator_ID, 
 				CellModel.SEARCH_CELL);
-		chooseModeratorCol.setShowTitle(false);
 		cols.add(chooseModeratorCol);
 		
 		chooseAssessorCol.setValidateHandle((cellModel, msgs) -> {
@@ -1113,7 +1052,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 				MasterUtil.getNameOfColTranslated(I_ZZLearnerQctoLearnershipAssessments.Table_Name, I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZModerationDate)
 				, I_ZZLearnerQctoLearnershipAssessments.COLUMNNAME_ZZModerationDate
 				).setTableName(I_ZZLearnerQctoLearnershipAssessments.Table_Name);
-		moderationDatecol.setShowTitle(false);
 		moderationDatecol.setValidateHandle((cellModel, msgs) -> {
 			RowModel row = cellModel.getRowModel();
 			CellModel moderatorCell = row.get(chooseModeratorCol);
@@ -1258,19 +1196,12 @@ public class LearnerAssessmentVM extends StepAppVM{
 
 	private void populateAssessmentSummaryFields()
 	{
-		int learnerLearnershipId = 0;
-		int qctoLearnershipId = 0;
-		int skillsProgId = 0;
-		int qctoSkillsProgId = 0;
-		int qctoArtisanId = 0;
-		
 		int creditsRequired = 0;
 		boolean hasCore = false;
 		boolean hasFunda = false;
 
-		if (isInterventionLearnerships() && learnerLearnership != null && learnership != null)
+		if (isInterventionLearnerships() && learnership != null)
 		{
-			learnerLearnershipId = learnerLearnership.get_ID();
 			creditsRequired = learnership.getZZCredits();
 			hasCore = new Query(Env.getCtx(), I_ZZLearnershipUnitStandard.Table_Name, 
 					I_ZZLearnershipUnitStandard.COLUMNNAME_ZZLearnership_ID + "=? AND " + I_ZZLearnershipUnitStandard.COLUMNNAME_ZZUnitStandardType + "=?", null)
@@ -1279,19 +1210,16 @@ public class LearnerAssessmentVM extends StepAppVM{
 					I_ZZLearnershipUnitStandard.COLUMNNAME_ZZLearnership_ID + "=? AND " + I_ZZLearnershipUnitStandard.COLUMNNAME_ZZUnitStandardType + "=?", null)
 					.setParameters(learnership.get_ID(), X_ZZLearnershipUnitStandard.ZZUNITSTANDARDTYPE_Fundamental).match();
 		}
-		else if (isInterventionQCTOLearnerships() && learnerQCTOLearnership != null && qctoLearnership != null)
+		else if (isInterventionQCTOLearnerships() && qctoLearnership != null)
 		{
-			qctoLearnershipId = learnerQCTOLearnership.get_ID();
 			creditsRequired = qctoLearnership.getZZCredits();
 		}
-		else if (isInterventionQCTOArtisans() && learnerQCTOArtisans != null && qctoArtisans != null)
+		else if (isInterventionQCTOArtisans() && qctoArtisans != null)
 		{
-			qctoArtisanId = learnerQCTOArtisans.get_ID();
 			creditsRequired = qctoArtisans.getZZCredits();
 		}
-		else if (isInterventionSkillsProgrammes() && learnerSkillsProgramme != null && skillsProgramme != null)
+		else if (isInterventionSkillsProgrammes() && skillsProgramme != null)
 		{
-			skillsProgId = learnerSkillsProgramme.get_ID();
 			creditsRequired = skillsProgramme.getZZCredits();
 			hasCore = new Query(Env.getCtx(), I_ZZSkillsProgrammeUnitStandard.Table_Name, 
 					I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZSkillsProgramme_ID + "=? AND " + I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZUnitStandardType + "=?", null)
@@ -1300,27 +1228,17 @@ public class LearnerAssessmentVM extends StepAppVM{
 					I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZSkillsProgramme_ID + "=? AND " + I_ZZSkillsProgrammeUnitStandard.COLUMNNAME_ZZUnitStandardType + "=?", null)
 					.setParameters(skillsProgramme.get_ID(), X_ZZSkillsProgrammeUnitStandard.ZZUNITSTANDARDTYPE_Fundamental).match();
 		}
-		else if (isInterventionQCTOSkills() && learnerQCTOSkills != null && qctoSkills != null)
+		else if (isInterventionQCTOSkills() && qctoSkills != null)
 		{
-			qctoSkillsProgId = learnerQCTOSkills.get_ID();
 			creditsRequired = qctoSkills.getZZCredits();
 		}
 
-		StringBuilder where = new StringBuilder();
-		if (learnerLearnershipId > 0)
-			where.append(I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerLearnership_ID).append("=").append(learnerLearnershipId);
-		else if (qctoLearnershipId > 0)
-			where.append(I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerQCTOLearnership_ID).append("=").append(qctoLearnershipId);
-		else if (qctoArtisanId > 0)
-			where.append(I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerQCTOArtisans_ID).append("=").append(qctoArtisanId);
-		else if (skillsProgId > 0)
-			where.append(I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerSkillsProgramme_ID).append("=").append(skillsProgId);
-		else if (qctoSkillsProgId > 0)
-			where.append(I_ZZCompletedAssessments_v.COLUMNNAME_ZZLearnerQCTOSkillsProgramme_ID).append("=").append(qctoSkillsProgId);
-		else
-			where.append("1=0");
-
-		X_ZZCompletedAssessments_v summary = new Query(Env.getCtx(), I_ZZCompletedAssessments_v.Table_Name, where.toString(), null).first();
+		int dgProgrammeId = getCurrentDGProgrammeId();
+		X_ZZCompletedAssessments_v summary = dgProgrammeId > 0
+				? new Query(Env.getCtx(), I_ZZCompletedAssessments_v.Table_Name,
+						I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID + "=?", null)
+						.setParameters(dgProgrammeId).first()
+				: null;
 
 		String defaultCore = hasCore ? "No" : "N/A";
 		String defaultFunda = hasFunda ? "No" : "N/A";
@@ -1668,7 +1586,7 @@ public class LearnerAssessmentVM extends StepAppVM{
 			} else {
 				assessment.setZZCredits(0);
 			}
-			assessment.setZZLearnerQCTOLearnership_ID(learnerQCTOLearnership.getZZLearnerQCTOLearnership_ID());
+			assessment.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, getCurrentDGProgrammeId());
 			if (assessment.getZZDateAssessmentCaptured() == null) {
 				assessment.setZZDateAssessmentCaptured(new Timestamp(System.currentTimeMillis()));
 			}
@@ -1753,9 +1671,9 @@ public class LearnerAssessmentVM extends StepAppVM{
 			X_ZZLearnerQCTOArtisansAssessments assessment = (X_ZZLearnerQCTOArtisansAssessments) rowDbEventArgs.row().getRowData().getDataNewWhenNull(
 																																						I_ZZLearnerQCTOArtisansAssessments.Table_Name);
 
-			if (assessment.getZZLearnerQCTOArtisans_ID() == 0)
+			if (assessment.get_ValueAsInt(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID) == 0)
 			{
-				assessment.setZZLearnerQCTOArtisans_ID(learnerQCTOArtisans.getZZLearnerQCTOArtisans_ID());
+				assessment.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, getCurrentDGProgrammeId());
 			}
 
 			X_ZZQctoModule module = (X_ZZQctoModule) rowDbEventArgs.row().getRowData().getDataNullable(I_ZZQctoModule.Table_Name);
@@ -1832,14 +1750,9 @@ public class LearnerAssessmentVM extends StepAppVM{
 		return tmAssessmentParam;
 	}
 	
-	TableModel					tmLearnerQCTOLearnerships;
 	TableModel					tmQctoArtisansAssessments;
 	TableModel					tmQCTOSkillsAssessments;
-	TableModel					tmLearnerQCTOSkills;
-	TableModel					tmLearnerLearnerships;
-	X_ZZLearnerSkillsProgramme	learnerSkillsProgramme;
 	X_ZZSkillsProgramme			skillsProgramme;
-	TableModel					tmLearnerSkillsProgrammes;
 	TableModel					tmSkillsProgrammeAssessments;
 	CheckboxColumnModel			skillsProgrammeAssessmentsSelectedCol;
 	TableModel					tmLearnershipAssessments;
@@ -1991,7 +1904,7 @@ public class LearnerAssessmentVM extends StepAppVM{
 			} else {
 				assessment.setZZCredits(0);
 			}
-			assessment.setZZLearnerQCTOSkillsProgramme_ID(learnerQCTOSkills.getZZLearnerQCTOSkillsProgramme_ID());
+			assessment.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, getCurrentDGProgrammeId());
 			if (assessment.getDate_Assessment_Captured() == null) {
 				assessment.setDate_Assessment_Captured(new Timestamp(System.currentTimeMillis()));
 			}
@@ -2019,53 +1932,10 @@ public class LearnerAssessmentVM extends StepAppVM{
 	
 	public TableModel getTmLearnerProgram()
 	{
-		if (isInterventionQCTOArtisans())
-			return tmLearnerQCTOArtisans;
-		else if (isInterventionQCTOLearnerships())
-			return tmLearnerQCTOLearnerships;
-		else if (isInterventionQCTOSkills())
-			return tmLearnerQCTOSkills;
-		else if (isInterventionSkillsProgrammes())
-			return tmLearnerSkillsProgrammes;
-		else if (isInterventionLearnerships())
-			return tmLearnerLearnerships;
-		else
-			throw new AdempiereException("Not Yet suport program");
+		return tmLearnerDGProgramme;
 	}
 
 	
-	public void initLearnerSkillsProgrammes() {
-		List<ColumnModel> cols = new ArrayList<>();
-
-		ColumnModel col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZSkillsProgramme.Table_Name, I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode),
-				I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode).setTableName(I_ZZSkillsProgramme.Table_Name);
-		cols.add(col);
-
-		col = CellModel.getColModelForLabel(
-				MasterUtil.getNameOfColTranslated(I_ZZSkillsProgramme.Table_Name, I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeTitle),
-				I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeTitle).setTableName(I_ZZSkillsProgramme.Table_Name);
-		cols.add(col);
-
-		cols.add(getStudentColumnModel());
-
-		cols.add(getStudentIdColumnModel());
-
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerSkillsProgramme.Table_Name, I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZCommencementDate),
-				I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZCommencementDate).setTableName(I_ZZLearnerSkillsProgramme.Table_Name).setReadonly(true);
-		cols.add(col);
-
-		col = DateCellModel.getDateColumnModel(
-				MasterUtil.getNameOfColTranslated(I_ZZLearnerSkillsProgramme.Table_Name, I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZCompletionDate),
-				I_ZZLearnerSkillsProgramme.COLUMNNAME_ZZCompletionDate).setTableName(I_ZZLearnerSkillsProgramme.Table_Name).setReadonly(true);
-		cols.add(col);
-
-		tmLearnerSkillsProgrammes = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerSkillsProgramme.Table_Name);
-		tmLearnerSkillsProgrammes.setViewModel(ViewType.VIEW_GRID);
-		tmLearnerSkillsProgrammes.setSclass("srd-LearnerAssessment-learnerLearnership");
-	}
-
 	void initSkillsProgrammeAssessments() {
 		List<ColumnModel> cols = new ArrayList<>();
 
@@ -2197,7 +2067,7 @@ public class LearnerAssessmentVM extends StepAppVM{
 			} else {
 				assessment.setZZCredits(0);
 			}
-			assessment.setZZLearnerSkillsProgramme_ID(learnerSkillsProgramme.getZZLearnerSkillsProgramme_ID());
+			assessment.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, getCurrentDGProgrammeId());
 			if (assessment.getDate_Assessment_Captured() == null) {
 				assessment.setDate_Assessment_Captured(new Timestamp(System.currentTimeMillis()));
 			}
@@ -2206,44 +2076,6 @@ public class LearnerAssessmentVM extends StepAppVM{
 			return true;
 		});
 	}
-public void initLearnerLearnership()
-	{
-		List<ColumnModel> cols = new ArrayList<>();
-
-		ColumnModel col = CellModel.getColModelForLabel(
-														MasterUtil.getNameOfColTranslated(	I_ZZLearnership.Table_Name,
-																							I_ZZLearnership.COLUMNNAME_ZZLearnershipCode),
-														I_ZZLearnership.COLUMNNAME_ZZLearnershipCode).setTableName(I_ZZLearnership.Table_Name);
-		cols.add(col);
-
-		col = CellModel.getColModelForLabel(
-											MasterUtil.getNameOfColTranslated(I_ZZLearnership.Table_Name, I_ZZLearnership.COLUMNNAME_ZZLearnershipTitle),
-											I_ZZLearnership.COLUMNNAME_ZZLearnershipTitle).setTableName(I_ZZLearnership.Table_Name);
-		cols.add(col);
-
-		cols.add(getStudentColumnModel());
-
-		cols.add(getStudentIdColumnModel());
-
-		col = DateCellModel.getDateColumnModel(
-												MasterUtil.getNameOfColTranslated(	I_ZZLearnerLearnership.Table_Name,
-																					I_ZZLearnerLearnership.COLUMNNAME_ZZCommencementDate),
-												I_ZZLearnerLearnership.COLUMNNAME_ZZCommencementDate).setTableName(I_ZZLearnerLearnership.Table_Name).setReadonly(
-																																								true);
-		cols.add(col);
-
-		col = DateCellModel.getDateColumnModel(
-												MasterUtil.getNameOfColTranslated(	I_ZZLearnerLearnership.Table_Name,
-																					I_ZZLearnerLearnership.COLUMNNAME_ZZEstimateCompletionDate),
-												I_ZZLearnerLearnership.COLUMNNAME_ZZEstimateCompletionDate).setTableName(I_ZZLearnerLearnership.Table_Name).setReadonly(
-																																								true);
-		cols.add(col);
-
-		tmLearnerLearnerships = TableModel.getTableBean(TableModel.class, cols, false, I_ZZLearnerLearnership.Table_Name);
-		tmLearnerLearnerships.setViewModel(ViewType.VIEW_GRID);
-		tmLearnerLearnerships.setSclass("srd-LearnerAssessment-learnerLearnership");
-	}
-
 	CheckboxColumnModel learnershipAssessmentsSelectedCol;
 
 	public void initLearnershipAssessments()
@@ -2396,7 +2228,7 @@ public void initLearnerLearnership()
 			{
 				assessment.setZZCredits(0);
 			}
-			assessment.setZZLearnerLearnership_ID(learnerLearnership.getZZLearnerLearnership_ID());
+			assessment.set_ValueOfColumn(I_ZZLearnerDGProgramme.COLUMNNAME_ZZLearnerDGProgramme_ID, getCurrentDGProgrammeId());
 			if (assessment.getZZDateAssessmentCaptured() == null) {
 				assessment.setZZDateAssessmentCaptured(new Timestamp(System.currentTimeMillis()));
 			}

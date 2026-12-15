@@ -47,6 +47,7 @@ import za.co.ntier.api.model.I_ZZQualification;
 import za.co.ntier.api.model.I_ZZ_Allocation_Intake_Plan;
 import za.co.ntier.api.model.I_ZZ_Allocation_Offer;
 import za.co.ntier.api.model.I_ZZ_Application_Form;
+import za.co.ntier.api.model.I_ZZ_Program_Master_Data;
 import za.co.ntier.api.model.I_ZZ_Trade;
 import za.co.ntier.api.model.X_ZZQualification;
 import za.co.ntier.api.model.X_ZZ_Allocation_Intake_Plan;
@@ -75,6 +76,7 @@ public class AllocationOfferIntakeVM implements Serializable
 	private final Map<Integer, String>			programTitles			= new HashMap<>();
 	private X_ZZ_Application_Form				selectedApplication;
 	private String								selectedProgramTitle	= "";
+	private boolean								includeIntakePlan		= true;
 	private int									allocatedLearners;
 	private X_ZZ_Allocation_Offer				existingOffer;
 	private String								currentDocStatus		= X_ZZ_Allocation_Offer.ZZ_DOCSTATUS_Draft;
@@ -147,6 +149,7 @@ public class AllocationOfferIntakeVM implements Serializable
 	@Command
 	@NotifyChange({
 					"selectedApplication",
+						"includeIntakePlan",
 						"currentDocStatus",
 						"allocatedLearners",
 						"offerDecision",
@@ -171,6 +174,7 @@ public class AllocationOfferIntakeVM implements Serializable
 		selectedApplication = app;
 		allocatedLearners = app.getZZTotalNumberApplied();
 		selectedProgramTitle = resolveProgramTitle(app.getZZ_Program_Master_Data_ID());
+		includeIntakePlan = resolveIncludeIntakePlan(app.getZZ_Program_Master_Data_ID());
 		initFinancialYear(app);
 		validationMessage = "";
 		feedbackMessage = "";
@@ -295,6 +299,18 @@ public class AllocationOfferIntakeVM implements Serializable
 		}
 	}
 
+	private boolean resolveIncludeIntakePlan(int programId)
+	{
+		if (programId <= 0)
+			return true;
+		X_ZZ_Program_Master_Data program = new X_ZZ_Program_Master_Data(Env.getCtx(), programId, null);
+		if (program.get_ID() <= 0
+			|| program.get_ColumnIndex(I_ZZ_Program_Master_Data.COLUMNNAME_ZZ_IsIncludeIntakePlan) < 0
+			|| program.get_Value(I_ZZ_Program_Master_Data.COLUMNNAME_ZZ_IsIncludeIntakePlan) == null)
+			return true;
+		return program.isZZ_IsIncludeIntakePlan();
+	}
+
 	private String resolveProgramTitle(int programId)
 	{
 		if (programId <= 0)
@@ -341,7 +357,7 @@ public class AllocationOfferIntakeVM implements Serializable
 	@NotifyChange({ "dirty", "validationMessage", "feedbackMessage" })
 	public void addIntakeRow()
 	{
-		if (!isEditable())
+		if (!isEditable() || !includeIntakePlan)
 			return;
 		intakeRows.add(new IntakePlanRow(intakeRows.size() + 1));
 		markChanged();
@@ -352,7 +368,7 @@ public class AllocationOfferIntakeVM implements Serializable
 	public void removeIntakeRow(@BindingParam("row")
 	IntakePlanRow row)
 	{
-		if (!isEditable() || !intakeRows.remove(row))
+		if (!isEditable() || !includeIntakePlan || !intakeRows.remove(row))
 			return;
 		for (int i = 0; i < intakeRows.size(); i++)
 		{
@@ -465,8 +481,9 @@ public class AllocationOfferIntakeVM implements Serializable
 		if (saveOfferRecord(X_ZZ_Allocation_Offer.ZZ_DOCSTATUS_Submitted))
 		{
 			sendEmailConfirmation(false);
-			feedbackMessage = "Your intake plan has been submitted to MQA for review. Reference: "	+ existingOffer.getDocumentNo()
-								+ ". You can select another allocation offer above.";
+			String target = includeIntakePlan ? "intake plan" : "allocation offer acceptance";
+			feedbackMessage = "Your " + target + " has been submitted to MQA for review. Reference: "
+								+ existingOffer.getDocumentNo() + ". You can select another allocation offer above.";
 		}
 	}
 
@@ -527,6 +544,8 @@ public class AllocationOfferIntakeVM implements Serializable
 			validationMessage = "Keep your decline reason within 2,000 characters.";
 			return false;
 		}
+		if (!includeIntakePlan)
+			return true;
 		if (totalLearners > Integer.MAX_VALUE)
 		{
 			validationMessage = "The total learner count is too large. Check the number entered on each intake line.";
@@ -574,6 +593,11 @@ public class AllocationOfferIntakeVM implements Serializable
 		{
 			validationMessage = "Upload the signed Allocation Offer / SLA as a PDF before submitting.";
 			return false;
+		}
+		if (!includeIntakePlan)
+		{
+			validationMessage = "";
+			return true;
 		}
 		if (intakeRows.isEmpty())
 		{
@@ -640,7 +664,7 @@ public class AllocationOfferIntakeVM implements Serializable
 
 		offer.set_TrxName(null);
 		existingOffer = offer;
-		if (X_ZZ_Allocation_Offer.ZZOFFERDECISION_Declined.equals(offerDecision))
+		if (X_ZZ_Allocation_Offer.ZZOFFERDECISION_Declined.equals(offerDecision) || !includeIntakePlan)
 		{
 			intakeRows.clear();
 			calculateTotalLearners();
@@ -686,6 +710,7 @@ public class AllocationOfferIntakeVM implements Serializable
 		}
 
 		boolean declining = X_ZZ_Allocation_Offer.ZZOFFERDECISION_Declined.equals(offerDecision);
+		boolean clearIntakeLines = declining || !includeIntakePlan;
 		String reason = null;
 		if (declining)
 			reason = declineReason.trim();
@@ -695,7 +720,7 @@ public class AllocationOfferIntakeVM implements Serializable
 		offer.setZZ_Program_Master_Data_ID(application.getZZ_Program_Master_Data_ID());
 		offer.setZZ_Application_Form_ID(application.get_ID());
 		offer.setZZAllocatedLearners(allocatedLearners);
-		offer.setZZAcceptedLearners(declining ? 0 : Math.toIntExact(totalLearners));
+		offer.setZZAcceptedLearners(declining ? 0 : (includeIntakePlan ? Math.toIntExact(totalLearners) : allocatedLearners));
 		offer.setZZOfferDecision(offerDecision);
 		offer.setZZ_Reason(reason);
 		offer.setZZ_DocStatus(status);
@@ -703,12 +728,12 @@ public class AllocationOfferIntakeVM implements Serializable
 		offer.setAD_User_ID(Env.getAD_User_ID(Env.getCtx()));
 		offer.saveEx(trxName);
 
-		saveIntakeLines(offer, declining, trxName, savedLineIds);
+		saveIntakeLines(offer, clearIntakeLines, trxName, savedLineIds);
 		persistAttachment(offer, trxName);
 		return offer;
 	}
 
-	private void saveIntakeLines(	X_ZZ_Allocation_Offer offer, boolean declining, String trxName,
+	private void saveIntakeLines(	X_ZZ_Allocation_Offer offer, boolean clearLines, String trxName,
 									Map<IntakePlanRow, Integer> savedLineIds)
 	{
 		List<X_ZZ_Allocation_Intake_Plan> savedLines = new Query(	Env.getCtx(), I_ZZ_Allocation_Intake_Plan.Table_Name,
@@ -722,7 +747,7 @@ public class AllocationOfferIntakeVM implements Serializable
 		for (X_ZZ_Allocation_Intake_Plan line : savedLines)
 			remainingLines.put(line.get_ID(), line);
 
-		if (!declining)
+		if (!clearLines)
 		{
 			for (IntakePlanRow row : intakeRows)
 			{
@@ -770,7 +795,8 @@ public class AllocationOfferIntakeVM implements Serializable
 			TreeSet<String> sentAddresses = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 			MClient client = MClient.get(Env.getCtx());
 			MUser from = MUser.get(Env.getCtx(), MSysConfig.getIntValue("FROM_EMAIL_USER_ID", 1000011, Env.getAD_Client_ID(Env.getCtx())));
-			String subject = "MQA Allocation Offer "	+ (declined ? "Non-Acceptance" : "& Intake Plan Confirmation")
+			String acceptSubject = includeIntakePlan ? "& Intake Plan Confirmation" : "Acceptance Confirmation";
+			String subject = "MQA Allocation Offer "	+ (declined ? "Non-Acceptance" : acceptSubject)
 								+ " - " + existingOffer.getDocumentNo();
 			StringBuilder body = new StringBuilder("Your allocation offer response has been submitted to MQA.\n\n")
 																													.append("Reference: ").append(existingOffer
@@ -785,11 +811,19 @@ public class AllocationOfferIntakeVM implements Serializable
 					.append("\n\nMQA will follow up on your response.");
 			else
 			{
-				body.append("\nLearners planned: ").append(totalLearners).append(" of ").append(allocatedLearners).append("\n\nIntake schedule:\n");
-				for (IntakePlanRow row : intakeRows)
-					body.append(String.format(	"Line %d: %s | Learners: %d | Intake date: %tF%n",
-												row.getLineNo(), row.getTradeName(), row.getNumberOfLearners(), row.getIntakeDate()));
-				body.append("\nYour submission will now be reviewed by the MQA LP Administration team.");
+				if (includeIntakePlan)
+				{
+					body.append("\nLearners planned: ").append(totalLearners).append(" of ").append(allocatedLearners)
+						.append("\n\nIntake schedule:\n");
+					for (IntakePlanRow row : intakeRows)
+						body.append(String.format(	"Line %d: %s | Learners: %d | Intake date: %tF%n",
+													row.getLineNo(), row.getTradeName(), row.getNumberOfLearners(), row.getIntakeDate()));
+				}
+				else
+				{
+					body.append("\nDecision: Accepted\nAllocated learners: ").append(allocatedLearners);
+				}
+				body.append("\n\nYour submission will now be reviewed by the MQA LP Administration team.");
 			}
 			body.append("\n\nRegards,\nMQA Discretionary Grants");
 			for (MUser contact : contacts)
@@ -1087,9 +1121,32 @@ public class AllocationOfferIntakeVM implements Serializable
 		return existingOffer == null ? "Assigned when saved" : existingOffer.getDocumentNo();
 	}
 
-	@DependsOn("inQueryState")
+	public boolean isIncludeIntakePlan()
+	{
+		return includeIntakePlan;
+	}
+
+	@DependsOn("includeIntakePlan")
+	public String getFormSubtitle()
+	{
+		return includeIntakePlan
+									? "Review your allocation, respond to the offer and plan your learner intake."
+									: "Review your allocation and respond to the offer.";
+	}
+
+	@DependsOn("includeIntakePlan")
+	public String getQueryInstruction()
+	{
+		return includeIntakePlan
+									? "Review the response below. You can update your decision, amend your intake plan or replace the signed PDF before submitting again."
+									: "Review the response below. You can update your decision or replace the signed PDF before submitting again.";
+	}
+
+	@DependsOn({ "inQueryState", "includeIntakePlan" })
 	public String getSubmitLabel()
 	{
+		if (!includeIntakePlan)
+			return isInQueryState() ? "Resubmit Allocation Offer" : "Submit Allocation Offer";
 		return isInQueryState() ? "Resubmit Intake Plan" : "Submit Intake Plan";
 	}
 
