@@ -163,7 +163,7 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	private ColumnModel parentSurnameCol;
 	private ColumnModel parentTitleCol;
 
-	private ColumnModel qualificationNameCol;
+	private ValueAdaptColumnModel qualificationWithInstCol;
 	private ColumnModel linkedOfoDescCol;
 
 	private ColumnModel empUploadCol;
@@ -1604,7 +1604,16 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		if (maxTabIndex >= 5 && tmPostSchoolEducation != null && tmPostSchoolEducation.getRow() != null) {
 			X_ZZ_PostSchoolEducation_Details ps = tmPostSchoolEducation.getRow()
 					.getDataOneRow(X_ZZ_PostSchoolEducation_Details.class, X_ZZ_PostSchoolEducation_Details.Table_Name);
+			int qualInstId = 0;
+			if (qualificationWithInstCol != null && tmPostSchoolEducation.getRow().get(qualificationWithInstCol) != null) {
+				qualInstId = extractId(tmPostSchoolEducation.getRow().get(qualificationWithInstCol).getValue());
+			}
+			if (ps != null && ps.get_ColumnIndex(I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID) >= 0) {
+				ps.set_ValueOfColumn(I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID,
+						qualInstId > 0 ? Integer.valueOf(qualInstId) : null);
+			}
 			boolean hasPs = ps != null && ((ps.getQualification() != null && !ps.getQualification().isBlank())
+					|| qualInstId > 0
 					|| (ps.getName() != null && !ps.getName().isBlank())
 					|| ps.getZZ_DateAchieved() != null
 					|| ps.getOFO_Occupation_ID() > 0
@@ -2013,13 +2022,6 @@ public class LearnerRegistrationVM extends BaseAppVM {
 					cellModel.setValue(qualName);
 					BindUtils.postNotifyChange(null, null, cellModel, "value");
 					BindUtils.postNotifyChange(null, null, cellModel, "displayValue");
-					RowModel rm = cellModel.getRowModel();
-					if (rm != null && rm.get(qualificationNameCol) != null) {
-						CellModel qualNameCell = rm.get(qualificationNameCol);
-						qualNameCell.setValue(qualName);
-						BindUtils.postNotifyChange(null, null, qualNameCell, "value");
-						BindUtils.postNotifyChange(null, null, qualNameCell, "displayValue");
-					}
 					if (person != null && selected.getZZ_LI_HighestEducation_ID() > 0) {
 						person.setZZ_LI_HighestEducation_ID(selected.getZZ_LI_HighestEducation_ID());
 					}
@@ -2032,8 +2034,69 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		qualificationCol.setValueFromDaoAdaptHandle(obj -> obj != null ? obj.toString() : null);
 		cols.add(qualificationCol);
 
-		qualificationNameCol = CellModel.getColModelForText("Qualification Name", X_ZZ_PostSchoolEducation_Details.COLUMNNAME_Name).setReadonly(true);
-		cols.add(qualificationNameCol);
+		qualificationWithInstCol = ValueAdaptCellModel.getValueAdaptColumnModel(
+				"Qualification with Institution",
+				I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID,
+				CellModel.SEARCH_CELL);
+		qualificationWithInstCol.setBtText("");
+		qualificationWithInstCol.setTableName(X_ZZ_PostSchoolEducation_Details.Table_Name);
+		qualificationWithInstCol.setDisplayAdaptHandle(value -> {
+			if (value instanceof X_ZZ_Institution_Qualifications) {
+				return formatQualificationDisplay((X_ZZ_Institution_Qualifications) value);
+			}
+			if (value instanceof PO) {
+				return formatQualificationDisplay((PO) value);
+			}
+			int id = extractId(value);
+			if (id > 0) {
+				X_ZZ_Institution_Qualifications q = new X_ZZ_Institution_Qualifications(Env.getCtx(), id, null);
+				if (q.get_ID() > 0) {
+					return formatQualificationDisplay(q);
+				}
+			}
+			return value != null ? value.toString() : null;
+		});
+		qualificationWithInstCol.setValueAdaptHandle(value -> {
+			int id = extractId(value);
+			return id > 0 ? Integer.valueOf(id) : null;
+		});
+		qualificationWithInstCol.setValueFromDaoAdaptHandle(obj -> {
+			int id = extractId(obj);
+			if (id <= 0) {
+				return null;
+			}
+			X_ZZ_Institution_Qualifications q = new X_ZZ_Institution_Qualifications(Env.getCtx(), id, null);
+			return q.get_ID() > 0 ? q : null;
+		});
+		qualificationWithInstCol.setEventHandle((event, cellModel) -> {
+			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) {
+				return;
+			}
+			InfoPanelPara para = InfoPanelPara.getInstance(
+					I_ZZ_Institution_Qualifications.Table_Name,
+					I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID);
+			para.setWhereClause(I_ZZ_Institution_Qualifications.Table_Name + "."
+					+ I_ZZ_Institution_Qualifications.COLUMNNAME_IsActive + " = 'Y'");
+			showInfoPanel(para, (obj, infoPanel) -> {
+				Object[] values = (Object[]) obj;
+				if (values == null || values.length == 0 || values[0] == null) {
+					return;
+				}
+				int qualId = extractId(values[0]);
+				if (qualId <= 0) {
+					return;
+				}
+				X_ZZ_Institution_Qualifications qual = new X_ZZ_Institution_Qualifications(Env.getCtx(), qualId, null);
+				if (qual.get_ID() <= 0) {
+					return;
+				}
+				cellModel.setValue(qual);
+				cellModel.resetValidate();
+				BindUtils.postNotifyChange(null, null, cellModel, "value");
+				BindUtils.postNotifyChange(null, null, cellModel, "displayValue");
+			});
+		});
+		cols.add(qualificationWithInstCol);
 
 		ColumnModel dateAchievedCol = DateCellModel.getDateColumnModel(
 				MasterUtil.getNameOfColTranslated(X_ZZ_PostSchoolEducation_Details.Table_Name,
@@ -2117,6 +2180,24 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				tm.getRow().setDataOneRow(null);
 			}
 			tm.reloadDao();
+			if (learner != null && learner.getZZLearner_ID() > 0 && qualificationWithInstCol != null
+					&& tm.getRow() != null && tm.getRow().get(qualificationWithInstCol) != null) {
+				X_ZZ_PostSchoolEducation_Details psLoaded = tm.getRow()
+						.getDataOneRow(X_ZZ_PostSchoolEducation_Details.class, X_ZZ_PostSchoolEducation_Details.Table_Name);
+				if (psLoaded != null
+						&& psLoaded.get_ColumnIndex(I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID) >= 0) {
+					int qualInstId = psLoaded.get_ValueAsInt(I_ZZ_Institution_Qualifications.COLUMNNAME_ZZ_Institution_Qualifications_ID);
+					if (qualInstId > 0) {
+						X_ZZ_Institution_Qualifications q = new X_ZZ_Institution_Qualifications(Env.getCtx(), qualInstId, null);
+						if (q.get_ID() > 0) {
+							CellModel cell = tm.getRow().get(qualificationWithInstCol);
+							cell.setValue(q);
+							BindUtils.postNotifyChange(null, null, cell, "value");
+							BindUtils.postNotifyChange(null, null, cell, "displayValue");
+						}
+					}
+				}
+			}
 		});
 
 		NavTabPanel tabPanelPostSchoolEducation = new NavTabPanel(mainTab);
