@@ -55,7 +55,9 @@ import org.compiere.model.X_C_BPartner;
 import org.compiere.model.X_C_Bank;
 import org.compiere.util.CCache;
 import org.compiere.util.CLogger;
+import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.NamePair;
 import org.compiere.util.ValueNamePair;
@@ -216,6 +218,36 @@ public class MasterUtil {
 		}
 
 		return s_Regions.get(Integer.MIN_VALUE);
+	}
+
+	/** Active metros and local municipalities per province (key = C_Region_ID); reset when ZZ_Municipalities changes. */
+	private static CCache<Integer, List<KeyNamePair>> s_MunicipalitiesByRegion = new CCache<>("ZZ_Municipalities", 10);
+
+	/**
+	 * Municipalities a user can pick for an address in the given province: the metropolitan (A)
+	 * and local (B) municipalities from ZZ_Municipalities, ordered by name. Local municipalities
+	 * show their district, e.g. "Stellenbosch (Cape Winelands)". District municipalities (C) are
+	 * not offered: they are reached through a local municipality's ZZ_Parent_Municipality_ID.
+	 *
+	 * @param regionId C_Region_ID of the province; 0 or less gives an empty list
+	 * @return KeyNamePair of ZZ_Municipalities_ID and display name
+	 */
+	public static List<KeyNamePair> getMunicipalities(int regionId) {
+		if (regionId <= 0) {
+			return new ArrayList<>();
+		}
+		List<KeyNamePair> municipalities = s_MunicipalitiesByRegion.get(regionId);
+		if (municipalities == null) {
+			String sql = "SELECT m.ZZ_Municipalities_ID,"
+					+ " CASE WHEN d.Name IS NULL THEN m.Name ELSE m.Name || ' (' || d.Name || ')' END"
+					+ " FROM ZZ_Municipalities m"
+					+ " LEFT JOIN ZZ_Municipalities d ON d.ZZ_Municipalities_ID = m.ZZ_Parent_Municipality_ID"
+					+ " WHERE m.IsActive = 'Y' AND m.C_Region_ID = ? AND m.ZZ_Municipality_Category IN ('A', 'B')"
+					+ " ORDER BY m.Name";
+			municipalities = Collections.unmodifiableList(Arrays.asList(DB.getKeyNamePairsEx(sql, false, regionId)));
+			s_MunicipalitiesByRegion.put(regionId, municipalities);
+		}
+		return municipalities;
 	}
 
 	public static String saveUploadFile(Media media) throws IOException {
