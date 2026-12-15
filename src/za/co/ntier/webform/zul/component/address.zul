@@ -94,6 +94,22 @@
 			</listbox>
 		</div>
 
+		<!-- Municipality: filtered by the selected province (MQA-438) -->
+		<div if="${vmAddress.component.showMunicipalities()}"
+			sclass="form-field">
+			<label sclass="label"
+				value="@init(vmAddress.component.municipalityTitle)" />
+
+			<listbox mold="select"
+			  model="@load(vmAddress.component.municipalities)"
+			  selectedItem="@bind(vmAddress.component.localMunicipalitySelected, save-on='onSelect')"
+  			  onSelect="@command('notifyParentCompleteness')">
+			  <template name="model" var="item">
+			    <listitem label="@load(item.name)" value="@load(item)"/>
+			  </template>
+			</listbox>
+		</div>
+
 		<div if="${vmAddress.component.showContact()}"
 			sclass="form-field">
 			<label sclass="label"

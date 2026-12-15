@@ -53,6 +53,14 @@ public class AddressInfo implements ISaveForm {
 
 	private KeyNamePair localMunicipalitySelected;
 
+	/** Municipalities of the selected province (MQA-438). */
+	private List<KeyNamePair> municipalities = new ArrayList<>();
+
+	private String municipalityTitle = "Municipality";
+
+	/** Saved ZZ_FormContact column holding the selected municipality. */
+	public static final String COLUMNNAME_ZZ_Municipalities_ID = "ZZ_Municipalities_ID";
+
 	private String mobileNumber;
 
 	private String mobileNumberTitle = "Tel Number";
@@ -353,6 +361,11 @@ public class AddressInfo implements ISaveForm {
 			}
 			
 			this.postalCode = formContact.getPostal();
+
+			loadMunicipalities();
+			int municipalityId = formContact.get_ValueAsInt(COLUMNNAME_ZZ_Municipalities_ID);
+			localMunicipalitySelected = municipalities.stream()
+					.filter(m -> m.getKey() == municipalityId).findFirst().orElse(null);
 			
 			setSiteName(formContact.getZZ_SideName());
 			
@@ -372,7 +385,8 @@ public class AddressInfo implements ISaveForm {
 	public void saveForm(String trxName, X_ZZ_Application_Form applicationForm) {
 		int applicationFormID = applicationForm.getZZ_Application_Form_ID();
 		
-		if (getProvinceSelected() == null && getAreaSelected() == null && StringUtils.isBlank(getPostalCode())
+		if (getProvinceSelected() == null && getAreaSelected() == null && getLocalMunicipalitySelected() == null
+				&& StringUtils.isBlank(getPostalCode())
 				&& StringUtils.isBlank(getSiteName()) && StringUtils.isBlank(getAddressLine())
 				&& StringUtils.isBlank(getNameSiteRepresentative()) && StringUtils.isBlank(getRepresentativeDesignation())
 				&& StringUtils.isBlank(getMobileNumber()) && StringUtils.isBlank(getLandlineNumber())
@@ -393,8 +407,10 @@ public class AddressInfo implements ISaveForm {
 			formContact.setC_City_ID(getAreaSelected().getC_City_ID());
 
 		formContact.setPostal(getPostalCode());
-		
-//		formContact.setPostal(getPostalCode());
+
+		if (showMunicipalities() && formContact.get_ColumnIndex(COLUMNNAME_ZZ_Municipalities_ID) >= 0)
+			formContact.set_ValueOfColumn(COLUMNNAME_ZZ_Municipalities_ID,
+					getLocalMunicipalitySelected() != null ? getLocalMunicipalitySelected().getKey() : null);
 
 		formContact.setZZ_SideName(getSiteName());
 		formContact.setAddress(getAddressLine());
@@ -443,7 +459,7 @@ public class AddressInfo implements ISaveForm {
 	/**
 	 * @param areaSelected the areaSelected to set
 	 */
-	@NotifyChange({ "postalCode", "provinceSelected" })
+	@NotifyChange({ "postalCode", "provinceSelected", "municipalities", "localMunicipalitySelected" })
 	public void setAreaSelected(MCity areaSelected) {
 		this.areaSelected = areaSelected;
 		if (areaSelected != null) {
@@ -455,6 +471,7 @@ public class AddressInfo implements ISaveForm {
 			postalCode = null;
 			provinceSelected = null;
 		}
+		refreshMunicipalities();
 	}
 
 	/**
@@ -587,6 +604,7 @@ public class AddressInfo implements ISaveForm {
 			provinces = MasterUtil.getRegions();
 		}
 		
+		refreshMunicipalities();
 		BindUtils.postNotifyChange(this, "areaSelected", "provinceSelected", "areas", "provinces");
 	}
 
@@ -614,7 +632,7 @@ public class AddressInfo implements ISaveForm {
 	/**
 	 * @param provinceSelected the provinceSelected to set
 	 */
-	@NotifyChange({ "areas", "areaSelected", "postalCode" })
+	@NotifyChange({ "areas", "areaSelected", "postalCode", "municipalities", "localMunicipalitySelected" })
 	public void setProvinceSelected(MRegion provinceSelected) {
 		this.provinceSelected = provinceSelected;
 
@@ -641,7 +659,7 @@ public class AddressInfo implements ISaveForm {
 				}
 			}
 		}
-
+		refreshMunicipalities();
 	}
 
 	/**
@@ -698,7 +716,44 @@ public class AddressInfo implements ISaveForm {
 	}
 
 	public boolean showMunicipalities() {
-		return false;
+		return showGeographicAddress();
+	}
+
+	/** True when the municipality is hidden or has been chosen. */
+	public boolean isMunicipalityComplete() {
+		return !showMunicipalities() || localMunicipalitySelected != null;
+	}
+
+	public List<KeyNamePair> getMunicipalities() {
+		return municipalities;
+	}
+
+	public String getMunicipalityTitle() {
+		return municipalityTitle;
+	}
+
+	public void setMunicipalityTitle(String municipalityTitle) {
+		this.municipalityTitle = municipalityTitle;
+	}
+
+	/**
+	 * Refill the municipality list for the selected province. The selected municipality stays
+	 * when it is in that province, otherwise it is cleared.
+	 */
+	private void refreshMunicipalities() {
+		loadMunicipalities();
+		BindUtils.postNotifyChange(this, "municipalities", "localMunicipalitySelected");
+	}
+
+	/** {@link #refreshMunicipalities()} without notifying the binder (used while loading). */
+	private void loadMunicipalities() {
+		int regionId = provinceSelected != null ? provinceSelected.getC_Region_ID() : 0;
+		municipalities = new ArrayList<>(MasterUtil.getMunicipalities(regionId));
+		if (localMunicipalitySelected != null) {
+			int selectedId = localMunicipalitySelected.getKey();
+			localMunicipalitySelected = municipalities.stream()
+					.filter(m -> m.getKey() == selectedId).findFirst().orElse(null);
+		}
 	}
 
 	public boolean showOrgName() {
@@ -744,6 +799,9 @@ public class AddressInfo implements ISaveForm {
 				this.provinces.add(addressSource.provinceSelected);
 			}
 			this.provinceSelected = addressSource.provinceSelected;
+
+			this.localMunicipalitySelected = addressSource.localMunicipalitySelected;
+			refreshMunicipalities();
 			
 			BindUtils.postNotifyChange(this, "addressLine", "postalCode", "provinceSelected", "areas");
 		}

@@ -427,7 +427,8 @@ public class DiscretionaryGrantsApplicationProgramVM {
 		boolean geoOk    = !a.showGeographicAddress() ||
 				(notEmpty(a.getPostalCode())
 						&& a.getAreaSelected() != null
-						&& a.getProvinceSelected() != null);
+						&& a.getProvinceSelected() != null
+						&& a.isMunicipalityComplete());
 		boolean contactOk = !a.showContact() || (
 				notEmpty(a.getNameSiteRepresentative()) &&
 				notEmpty(a.getRepresentativeDesignation()) &&
@@ -600,7 +601,8 @@ public class DiscretionaryGrantsApplicationProgramVM {
 		boolean geoOk  = !phys.showGeographicAddress()
 				|| (notEmpty(phys.getPostalCode())
 						&& phys.getAreaSelected() != null
-						&& phys.getProvinceSelected() != null);
+						&& phys.getProvinceSelected() != null
+						&& phys.isMunicipalityComplete());
 		return lineOk && geoOk;
 	}
 
@@ -610,7 +612,8 @@ public class DiscretionaryGrantsApplicationProgramVM {
 		boolean geoOk  = !post.showGeographicAddress()
 				|| (notEmpty(post.getPostalCode())
 						&& post.getAreaSelected() != null
-						&& post.getProvinceSelected() != null);
+						&& post.getProvinceSelected() != null
+						&& post.isMunicipalityComplete());
 		return lineOk && geoOk;
 	}
 

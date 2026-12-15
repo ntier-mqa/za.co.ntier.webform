@@ -104,6 +104,12 @@ public class BuildFormUtil {
 					null
 					, I_ZZ_FormContact.COLUMNNAME_C_Region_ID).required();
 			cols.add(provinceCol);
+
+			// After the province: its list depends on the selected province (MQA-438)
+			ColumnModel municipalityCol = MunicipalityCellModel.getMunicipalityColumnModel(
+					null
+					, MunicipalityCellModel.COLUMNNAME_ZZ_Municipalities_ID).required();
+			cols.add(municipalityCol);
 		}
 
 		if (showContact(addressType)) {

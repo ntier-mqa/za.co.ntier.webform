@@ -106,6 +106,7 @@ public class WorkExperienceProgram extends AbstractProgram {
 	    boolean postalOk = !a.showGeographicAddress() || notEmpty(a.getPostalCode());
 	    boolean areaOk   = !a.showGeographicAddress() || (a.getAreaSelected() != null);
 	    boolean provOk   = !a.showGeographicAddress() || (a.getProvinceSelected() != null);
+	    boolean municipalityOk = a.isMunicipalityComplete();
 
 	    boolean contactOk = !a.showContact() || (
 	            notEmpty(a.getNameSiteRepresentative()) &&
@@ -115,7 +116,7 @@ public class WorkExperienceProgram extends AbstractProgram {
 	            notEmpty(a.getEmail())
 	    );
 
-	    return siteOk && addrOk && postalOk && areaOk && provOk && contactOk;
+	    return siteOk && addrOk && postalOk && areaOk && provOk && municipalityOk && contactOk;
 	}
 
 	private boolean hasAtLeastOneValidDisciplineLine(ProgramInput pi) {
