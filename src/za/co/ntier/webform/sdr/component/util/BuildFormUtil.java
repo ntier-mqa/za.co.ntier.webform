@@ -28,6 +28,7 @@ import za.co.ntier.webform.sdr.component.bean.RowModel;
 import za.co.ntier.webform.sdr.component.bean.TableModel;
 import za.co.ntier.webform.sdr.component.bean.TableModel.RowDbEventArgs;
 import za.co.ntier.webform.sdr.component.bean.cell.AreaCellModel;
+import za.co.ntier.webform.sdr.component.bean.cell.MunicipalityCellModel;
 import za.co.ntier.webform.sdr.component.bean.cell.PostalCellModel;
 import za.co.ntier.webform.sdr.component.bean.cell.ProvinceCellModel;
 
@@ -273,6 +274,12 @@ public class BuildFormUtil {
 					null
 					, I_C_Location.COLUMNNAME_C_Region_ID).required();
 			colsAddress.add(physicalProvinceCol);
+
+			// After the province: its list depends on the selected province (MQA-438)
+			ColumnModel municipalityCol = MunicipalityCellModel.getMunicipalityColumnModel(
+					null
+					, MunicipalityCellModel.COLUMNNAME_ZZ_Municipalities_ID).required();
+			colsAddress.add(municipalityCol);
 		}
 		
 		ColumnModel dupplicateCol = null;
@@ -348,6 +355,12 @@ public class BuildFormUtil {
 				null
 				, I_ZZPersonAddress.COLUMNNAME_C_Region_ID).required();
 		colsAddress.add(physicalProvinceCol);
+
+		// After the province: its list depends on the selected province (MQA-438)
+		ColumnModel municipalityCol = MunicipalityCellModel.getMunicipalityColumnModel(
+				null
+				, MunicipalityCellModel.COLUMNNAME_ZZ_Municipalities_ID).required();
+		colsAddress.add(municipalityCol);
 	
 		ColumnModel dupplicateCol = null;
 		if (copyto != null) {

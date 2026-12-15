@@ -25,7 +25,8 @@ import za.co.ntier.api.model.I_ZZPersonAddress;
  * created. Unchanged values only update the ZZPersonAddress row.
  * <p>
  * Mapping (form → C_Location): Address1 → Address1, Complex/Section/Farm → Address2,
- * Area → C_City_ID + City text, Postal → Postal, Province → C_Region_ID, Country = old or ZA.
+ * Area → C_City_ID + City text, Postal → Postal, Province → C_Region_ID,
+ * Municipality → ZZ_Municipalities_ID (MQA-438), Country = old or ZA.
  * Older locations keep the town in Address2/City with no C_City_ID; on load the area is matched
  * by name so such an address reads back unchanged.
  */
@@ -33,12 +34,14 @@ public final class OrgAddressLocationSync {
 
 	public static final String BP_LOCATION_NAME_PHYSICAL = "Business Address";
 	public static final String BP_LOCATION_NAME_POSTAL = "Postal Address";
+	private static final String COLUMNNAME_ZZ_Municipalities_ID = "ZZ_Municipalities_ID";
 
 	private OrgAddressLocationSync() {
 	}
 
 	/** Form address values in the shape of the Maintain Organisation address block. */
-	record AddressValues(String complex, String address1, int cityId, String postal, int regionId) {
+	record AddressValues(String complex, String address1, int cityId, String postal, int regionId,
+			int municipalityId) {
 
 		static AddressValues fromPersonAddress(PO address) {
 			return new AddressValues(
@@ -46,7 +49,8 @@ public final class OrgAddressLocationSync {
 					address.get_ValueAsString(I_ZZPersonAddress.COLUMNNAME_Address1),
 					address.get_ValueAsInt(I_ZZPersonAddress.COLUMNNAME_C_City_ID),
 					address.get_ValueAsString(I_ZZPersonAddress.COLUMNNAME_Postal),
-					address.get_ValueAsInt(I_ZZPersonAddress.COLUMNNAME_C_Region_ID));
+					address.get_ValueAsInt(I_ZZPersonAddress.COLUMNNAME_C_Region_ID),
+					address.get_ValueAsInt(COLUMNNAME_ZZ_Municipalities_ID));
 		}
 
 		/** Same address, ignoring case and extra spaces. */
@@ -56,7 +60,8 @@ public final class OrgAddressLocationSync {
 					&& Objects.equals(norm(address1), norm(other.address1))
 					&& cityId == other.cityId
 					&& Objects.equals(norm(postal), norm(other.postal))
-					&& regionId == other.regionId;
+					&& regionId == other.regionId
+					&& municipalityId == other.municipalityId;
 		}
 
 		private static String norm(String s) {
@@ -99,6 +104,7 @@ public final class OrgAddressLocationSync {
 		address.set_ValueOfColumn(I_ZZPersonAddress.COLUMNNAME_C_City_ID, values.cityId() > 0 ? values.cityId() : null);
 		address.set_ValueOfColumn(I_ZZPersonAddress.COLUMNNAME_Postal, values.postal());
 		address.set_ValueOfColumn(I_ZZPersonAddress.COLUMNNAME_C_Region_ID, values.regionId() > 0 ? values.regionId() : null);
+		setMunicipality(address, values.municipalityId());
 		return true;
 	}
 
@@ -143,6 +149,7 @@ public final class OrgAddressLocationSync {
 		newLocation.setPostal(StringUtils.trimToNull(formValues.postal()));
 		if (formValues.regionId() > 0)
 			newLocation.setC_Region_ID(formValues.regionId());
+		setMunicipality(newLocation, formValues.municipalityId());
 		if (latest != null)
 			newLocation.setAD_Org_ID(latest.getAD_Org_ID());
 		newLocation.saveEx(trxName);
@@ -218,7 +225,14 @@ public final class OrgAddressLocationSync {
 			regionId = Math.max(0, DB.getSQLValue(null,
 					"SELECT COALESCE(C_Region_ID,0) FROM C_City WHERE C_City_ID=?", cityId));
 
-		return new AddressValues(StringUtils.trimToNull(complex), location.getAddress1(), cityId, postal, regionId);
+		return new AddressValues(StringUtils.trimToNull(complex), location.getAddress1(), cityId, postal, regionId,
+				location.get_ValueAsInt(COLUMNNAME_ZZ_Municipalities_ID));
+	}
+
+	/** Set ZZ_Municipalities_ID when the table has the column (added by CreateZZMunicipalities). */
+	private static void setMunicipality(PO po, int municipalityId) {
+		if (po.get_ColumnIndex(COLUMNNAME_ZZ_Municipalities_ID) >= 0)
+			po.set_ValueOfColumn(COLUMNNAME_ZZ_Municipalities_ID, municipalityId > 0 ? municipalityId : null);
 	}
 
 	private static int findCityByName(String name, String postal) {

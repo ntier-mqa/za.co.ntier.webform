@@ -24,6 +24,7 @@ public class ProvinceCellModel extends ListCellModel<MRegion>{
 	@Override
 	public void cmdSelectedHandle(Event selectedEvent) {
 		MRegion selectedProvince = getSelectedObj(selectedEvent);
+		refreshMunicipalities();
 		if (getTableModel() != null && getRowModel() != null) {
 			if (selectedProvince == null) {
 				return;
@@ -53,6 +54,25 @@ public class ProvinceCellModel extends ListCellModel<MRegion>{
 			}
 
 		}
+	}
+
+	/**
+	 * Province set from code (area picked, saved record loaded, address copied): refill the
+	 * municipality list of the row as well.
+	 */
+	@Override
+	public void setValue(Object value) {
+		super.setValue(value);
+		refreshMunicipalities();
+	}
+
+	/** Refill the row's municipality dropdown, if it has one, for the selected province. */
+	private void refreshMunicipalities() {
+		if (getRowModel() == null)
+			return;
+		MunicipalityCellModel municipalityCellModel = getCellModelByType(MunicipalityCellModel.class);
+		if (municipalityCellModel != null)
+			municipalityCellModel.refreshForProvince();
 	}
 
 	@Override
