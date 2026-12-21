@@ -2729,8 +2729,14 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			if (agentBp.get_ID() <= 0 || agentBp.getName() == null) {
 				return;
 			}
-			cellModel.setValue(agentBp.getName());
+			String bpVal = agentBp.getValue();
+			String display = (bpVal != null && !bpVal.isBlank())
+					? agentBp.getName() + " - " + bpVal
+					: agentBp.getName();
+			cellModel.setValue(display);
+			colServiceProvider.setReadonly(false);
 			cellModel.resetValidate();
+			BindUtils.postNotifyChange(null, null, colServiceProvider, "readonly");
 			BindUtils.postNotifyChange(null, null, cellModel, "value");
 			BindUtils.postNotifyChange(null, null, cellModel, "validState");
 			BindUtils.postNotifyChange(null, null, cellModel, "message");
@@ -2974,7 +2980,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		colAgent.setEventHandle((event, cellModel) -> {
 			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) return;
 			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
-					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW)
+					.setTitle("Agent Info")
+					.setHideAllAny(true);
 			para.setWhereClause(agentWhere);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
@@ -3535,7 +3543,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				return;
 			}
 			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
-					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW)
+					.setTitle("Agent Info")
+					.setHideAllAny(true);
 			para.setWhereClause(empWhere);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
@@ -4544,7 +4554,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 				return;
 			}
 			InfoPanelPara para = InfoPanelPara.getInstance(MBPartner.Table_Name, MBPartner.COLUMNNAME_C_BPartner_ID)
-					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW);
+					.setAdInfoWindowByName(LEARNER_ORGANISATION_INFO_WINDOW)
+					.setTitle("Agent Info")
+					.setHideAllAny(true);
 			para.setWhereClause(whereClause);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;

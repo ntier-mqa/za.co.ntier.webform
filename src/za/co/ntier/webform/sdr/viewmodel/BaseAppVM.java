@@ -321,6 +321,8 @@ public abstract class BaseAppVM implements ISaveApp{
 		private boolean isMultiChoose = false;
 		private boolean lookup = true;
 		private int adInfoWindowId = 0;
+		private String title = null;
+		private boolean hideAllAny = false;
 		
 		public InfoPanelPara (String tableName, String colID, String whereClause) {
 			this.setTableName(tableName);
@@ -396,6 +398,24 @@ public abstract class BaseAppVM implements ISaveApp{
 			this.lookup = lookup;
 			return this;
 		}
+
+		public String getTitle() {
+			return title;
+		}
+
+		public InfoPanelPara setTitle(String title) {
+			this.title = title;
+			return this;
+		}
+
+		public boolean isHideAllAny() {
+			return hideAllAny;
+		}
+
+		public InfoPanelPara setHideAllAny(boolean hideAllAny) {
+			this.hideAllAny = hideAllAny;
+			return this;
+		}
 		
 	}
 	
@@ -429,6 +449,13 @@ public abstract class BaseAppVM implements ISaveApp{
 		if (ip == null) {
 			Dialog.warn(winNo, "Warning", "No active Info Window found for: " + infoPanelPara.getTableName());
 			return;
+		}
+
+		if (infoPanelPara.getTitle() != null && !infoPanelPara.getTitle().isBlank()) {
+			ip.setTitle(infoPanelPara.getTitle());
+		}
+		if (infoPanelPara.isHideAllAny()) {
+			hideAllAnyCheckbox(ip);
 		}
 		
 		// set layout for info window
@@ -470,6 +497,27 @@ public abstract class BaseAppVM implements ISaveApp{
 		ip.setContentStyle("overflow: auto");
 		
 		AEnv.showWindow(ip);
+	}
+
+	private static void hideAllAnyCheckbox(Component root) {
+		if (root == null) {
+			return;
+		}
+		if (root instanceof org.zkoss.zul.Checkbox cb) {
+			String label = cb.getLabel();
+			if (label != null) {
+				String trimmed = label.trim();
+				if ("All / Any".equalsIgnoreCase(trimmed)
+						|| "All/Any".equalsIgnoreCase(trimmed)
+						|| "All".equalsIgnoreCase(trimmed)
+						|| "Any".equalsIgnoreCase(trimmed)) {
+					cb.setVisible(false);
+				}
+			}
+		}
+		for (Component child : root.getChildren()) {
+			hideAllAnyCheckbox(child);
+		}
 	}
 
 }
