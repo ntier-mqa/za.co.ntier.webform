@@ -269,7 +269,9 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	public void openDGProgrammeLookup() {
 		InfoPanelPara para = InfoPanelPara.getInstance(
 				X_ZZ_Program_Master_Data.Table_Name,
-				X_ZZ_Program_Master_Data.COLUMNNAME_ZZ_Program_Master_Data_ID);
+				X_ZZ_Program_Master_Data.COLUMNNAME_ZZ_Program_Master_Data_ID)
+				.setTitle("Intervention")
+				.setHideAllAny(true);
 		StringBuilder sql = new StringBuilder(X_ZZ_Program_Master_Data.Table_Name + "." + X_ZZ_Program_Master_Data.COLUMNNAME_IsActive + " = 'Y'");
 		sql.append(" AND ").append(X_ZZ_Program_Master_Data.Table_Name).append(".").append(X_ZZ_Program_Master_Data.COLUMNNAME_ZZ_IsLearnerRegistration).append(" = 'Y'");
 		para.setWhereClause(sql.toString());
