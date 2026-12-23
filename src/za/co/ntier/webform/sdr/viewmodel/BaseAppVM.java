@@ -393,6 +393,17 @@ public abstract class BaseAppVM implements ISaveApp{
 			}
 			return this;
 		}
+
+		public InfoPanelPara setAdInfoWindowByUU(String infoWindowUU) {
+			if (infoWindowUU != null && !infoWindowUU.trim().isEmpty()) {
+				int id = org.compiere.util.DB.getSQLValue(null,
+					"SELECT AD_InfoWindow_ID FROM AD_InfoWindow WHERE AD_InfoWindow_UU=?", infoWindowUU.trim());
+				if (id > 0) {
+					this.adInfoWindowId = id;
+				}
+			}
+			return this;
+		}
 		
 		public InfoPanelPara setLookup(boolean lookup) {
 			this.lookup = lookup;

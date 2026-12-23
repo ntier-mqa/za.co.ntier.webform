@@ -670,9 +670,6 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			}
 			loadDraftRegistration(draft);
 			validationMessage = "";
-		} else if (enterQualificationRequired && selectedQualification == null) {
-			validationMessage = "Please choose a Qualification / Programme.";
-			return;
 		} else if (person == null) {
 			validationMessage = "A person with " + selectedIdType.getName() + " " + idNumber
 					+ " does not exist in the system.";
@@ -2615,6 +2612,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		List<ColumnModel> cols = new ArrayList<>();
 		String learnerTable = X_ZZLearnerDGProgramme.Table_Name;
 
+		if (enterQualificationRequired) {
+			appendEnterQualificationColumns(cols, false);
+		}
+
 		// Row 1 - Left: Financial Year (Required) - Dropdown loaded directly from
 		// C_Year
 		List<KeyNamePair> yearPairs = new ArrayList<>();
@@ -3001,7 +3002,17 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	}
 
 	private void configureSkillsProgrammeSearch(ValueAdaptColumnModel colSp) {
-		String spWhere = I_ZZSkillsProgramme.Table_Name + "." + I_ZZSkillsProgramme.COLUMNNAME_IsActive + " = 'Y'";
+		String spTable = I_ZZSkillsProgramme.Table_Name;
+		String spWhere = spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_IsActive + " = 'Y'"
+				+ " AND (" + spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_ZZLastEnrolmentDate + " IS NULL OR "
+				+ spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_ZZLastEnrolmentDate + " >= CURRENT_DATE)"
+				+ " AND (" + spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_Registrationenddate + " IS NULL OR "
+				+ spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_Registrationenddate + " >= CURRENT_DATE)"
+				+ " AND (" + spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_ZZQualification_ID + " IS NULL OR "
+				+ spTable + "." + I_ZZSkillsProgramme.COLUMNNAME_ZZQualification_ID
+				+ " IN (SELECT q.ZZQualification_ID FROM ZZQualification q WHERE "
+				+ "(q.ZZLastEnrolmentDate IS NULL OR q.ZZLastEnrolmentDate >= CURRENT_DATE) "
+				+ "AND (q.RegistrationEndDate IS NULL OR q.RegistrationEndDate >= CURRENT_DATE)))";
 		colSp.setDisplayAdaptHandle(value -> {
 			if (value == null) return null;
 			if (value instanceof X_ZZSkillsProgramme) {
@@ -3049,7 +3060,12 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		});
 		colSp.setEventHandle((event, cellModel) -> {
 			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) return;
-			InfoPanelPara para = InfoPanelPara.getInstance(I_ZZSkillsProgramme.Table_Name, I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID);
+			InfoPanelPara para = InfoPanelPara.getInstance(I_ZZSkillsProgramme.Table_Name, I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgramme_ID)
+					.setAdInfoWindowByUU("e4226a67-36b7-4f23-90f4-9e4ca2bcae26");
+			if (para.getAdInfoWindowId() <= 0) {
+				para.setAdInfoWindowByName("Skill Program Info");
+			}
+			para.setHideAllAny(true);
 			para.setWhereClause(spWhere);
 			showInfoPanel(para, (obj, infoPanel) -> {
 				Object[] values = (Object[]) obj;
@@ -3068,6 +3084,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	private List<ColumnModel> buildDGProgrammeColumns() {
 		List<ColumnModel> cols = new ArrayList<>();
 		String learnerTable = X_ZZLearnerDGProgramme.Table_Name;
+
+		if (enterQualificationRequired) {
+			appendEnterQualificationColumns(cols, true);
+		}
 
 		List<ValueNamePair> yesNoOptions = List.of(
 				new ValueNamePair("N", "No"),
@@ -3267,6 +3287,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	private List<ColumnModel> buildSimpleRegistrationColumns() {
 		List<ColumnModel> cols = new ArrayList<>();
 		String learnerTable = X_ZZLearnerDGProgramme.Table_Name;
+
+		if (enterQualificationRequired) {
+			appendEnterQualificationColumns(cols, false);
+		}
 
 		boolean showQual = isIncludeQual(selectedDGProgramme);
 		boolean showFundYear = isIncludeFundYear(selectedDGProgramme);
@@ -3681,6 +3705,100 @@ public class LearnerRegistrationVM extends BaseAppVM {
 		});
 	}
 
+	private void appendEnterQualificationColumns(List<ColumnModel> cols, boolean includeThirdSpacer) {
+		List<String> intTypes = getInterventionTypeList();
+		ListColumnModel<String> colIntType = ListCellModel.getListColumnModel(
+				"Intervention Type",
+				"ZZ_Phase1_InterventionType",
+				intTypes,
+				s -> s,
+				s -> s);
+		colIntType.setzClass(String.class).required();
+		colIntType.setTableName("");
+
+		ValueAdaptColumnModel colPhase1Qual = ValueAdaptCellModel.getValueAdaptColumnModel(
+				"Qualification / Programme",
+				"ZZ_Phase1_Qualification",
+				CellModel.SEARCH_CELL);
+		colPhase1Qual.setTableName("").required();
+		colPhase1Qual.setBtText("");
+		colPhase1Qual.setDisplayAdaptHandle(value -> {
+			if (value == null) return null;
+			if (value instanceof PO) {
+				InterventionConfig cfg = getInterventionConfig(selectedInterventionType);
+				if (cfg != null) {
+					Object code = ((PO) value).get_Value(cfg.programmeCodeColumn);
+					Object title = ((PO) value).get_Value(cfg.programmeTitleColumn);
+					return (code != null ? code.toString() : "") + " - " + (title != null ? title.toString() : "");
+				}
+				return formatQualificationDisplay((PO) value);
+			}
+			return value.toString();
+		});
+		colPhase1Qual.setValueAdaptHandle(value -> {
+			if (value instanceof PO) return ((PO) value).get_ID();
+			return value;
+		});
+		colPhase1Qual.setValueFromDaoAdaptHandle(value -> selectedQualification);
+		colPhase1Qual.setEventHandle((event, cellModel) -> {
+			if (cellModel.getRowModel() != null && !cellModel.getRowModel().isEditable()) return;
+			InterventionConfig config = getInterventionConfig(selectedInterventionType);
+			if (config == null) {
+				config = LearnerQualficationRegVM.INTERVENTION_CONFIGS.get(0);
+			}
+			InfoPanelPara para = InfoPanelPara.getInstance(config.programmeTable, config.programmeKeyColumn);
+			String whereClause = buildQualificationWhereClause(config);
+			if (whereClause != null && !whereClause.isBlank()) {
+				para.setWhereClause(whereClause);
+			}
+			final InterventionConfig finalConfig = config;
+			showInfoPanel(para, (obj, infoPanel) -> {
+				Object[] values = (Object[]) obj;
+				if (values == null || values.length == 0 || values[0] == null) return;
+				int progId = values[0] instanceof Number ? ((Number) values[0]).intValue() : Integer.parseInt(values[0].toString());
+				if (progId <= 0) return;
+
+				selectedQualification = finalConfig.programmeLoader.apply(progId);
+				if (selectedQualification != null) {
+					Object code = selectedQualification.get_Value(finalConfig.programmeCodeColumn);
+					Object title = selectedQualification.get_Value(finalConfig.programmeTitleColumn);
+					selectedQualificationTitle = (code != null ? code.toString() : "") + " - " + (title != null ? title.toString() : "");
+				}
+				cellModel.setValue(selectedQualification);
+				cellModel.resetValidate();
+				BindUtils.postNotifyChange(null, null, cellModel, "value");
+				BindUtils.postNotifyChange(null, null, cellModel, "displayValue");
+				BindUtils.postNotifyChange(null, null, this, "selectedQualificationTitle");
+			});
+		});
+
+		colIntType.setEventHandle((event, cellModel) -> {
+			Object val = cellModel != null ? cellModel.getValue() : null;
+			if (val != null && !val.toString().isBlank()) {
+				selectedInterventionType = val.toString();
+			}
+			selectedQualification = null;
+			selectedQualificationTitle = "";
+			if (cellModel != null && cellModel.getRowModel() != null) {
+				CellModel qualCell = cellModel.getRowModel().get(colPhase1Qual);
+				if (qualCell != null) {
+					qualCell.setValue(null);
+					qualCell.resetValidate();
+					BindUtils.postNotifyChange(null, null, qualCell, "value");
+					BindUtils.postNotifyChange(null, null, qualCell, "displayValue");
+				}
+			}
+			BindUtils.postNotifyChange(null, null, this, "selectedInterventionType");
+			BindUtils.postNotifyChange(null, null, this, "selectedQualificationTitle");
+		});
+
+		cols.add(colIntType);
+		cols.add(colPhase1Qual);
+		if (includeThirdSpacer) {
+			cols.add(CellModel.getColModelForLabel("", null));
+		}
+	}
+
 	private PO resolveProgramOrg(X_ZZ_Program_Master_Data prog) {
 		if (prog == null) return null;
 		int orgId = prog.getAD_Org_ID();
@@ -3921,6 +4039,10 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			}
 		}
 		String progCode = dg.getZZProgramCode();
+		if ((progCode == null || progCode.isBlank())
+				&& dg.get_ColumnIndex(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Skill_Intervation_Code) >= 0) {
+			progCode = dg.getZZ_Skill_Intervation_Code();
+		}
 		if (progCode != null && !progCode.isBlank()) {
 			PO sp = new Query(Env.getCtx(), I_ZZSkillsProgramme.Table_Name,
 					I_ZZSkillsProgramme.COLUMNNAME_ZZSkillsProgrammeCode + " = ?", null)
@@ -4016,7 +4138,19 @@ public class LearnerRegistrationVM extends BaseAppVM {
 			CellModel cell = entry.getValue();
 			String prop = col.getDaoPropertyName();
 
-			if ((col == progCol || X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Program_Master_Data_ID.equals(prop))
+			if ("ZZ_Phase1_InterventionType".equals(prop)) {
+				if (selectedInterventionType == null || selectedInterventionType.isBlank()) {
+					List<String> types = getInterventionTypeList();
+					if (!types.isEmpty()) {
+						selectedInterventionType = types.get(0);
+					}
+				}
+				cell.setValue(selectedInterventionType);
+			} else if ("ZZ_Phase1_Qualification".equals(prop)) {
+				if (selectedQualification != null) {
+					cell.setValue(selectedQualification);
+				}
+			} else if ((col == progCol || X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Program_Master_Data_ID.equals(prop))
 					&& (selectedDGProgramme != null || (selectedDGProgrammeTitle != null && !selectedDGProgrammeTitle.isBlank()))) {
 				cell.setValue(selectedDGProgrammeTitle);
 			} else if (X_ZZLearnerDGProgramme.COLUMNNAME_ZZ_SDP_ID.equals(prop) && adminBpId > 0 && cell.getValue() == null) {
@@ -5301,9 +5435,15 @@ public class LearnerRegistrationVM extends BaseAppVM {
 					if (sp.get_ID() > 0) {
 						if (sp.getZZSkillsProgrammeCode() != null && !sp.getZZSkillsProgrammeCode().isBlank()) {
 							dg.setZZProgramCode(sp.getZZSkillsProgrammeCode());
+							if (dg.get_ColumnIndex(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Skill_Intervation_Code) >= 0) {
+								dg.setZZ_Skill_Intervation_Code(sp.getZZSkillsProgrammeCode());
+							}
 						}
 						if (sp.getZZSkillsProgrammeTitle() != null && !sp.getZZSkillsProgrammeTitle().isBlank()) {
 							dg.setZZProgramTitle(sp.getZZSkillsProgrammeTitle());
+							if (dg.get_ColumnIndex(I_ZZLearnerDGProgramme.COLUMNNAME_ZZ_Skill_Program_Title) >= 0) {
+								dg.setZZ_Skill_Program_Title(sp.getZZSkillsProgrammeTitle());
+							}
 						}
 					}
 				}
