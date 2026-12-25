@@ -10,7 +10,13 @@
 	<div
 		viewModel="@id('vmGeneralAppRule') @init('za.co.ntier.webform.form.viewmodel.component.GeneralAppRuleVMWrapper')">
 
-		<n:ol sclass="generalAppRules">
+		<!-- MQA-477: HTML rules from the Program definition window are shown as authored -->
+		<div if="${vmGeneralAppRule.htmlRules}" sclass="generalAppRules">
+			<html content="${vmGeneralAppRule.rulesHtml}" />
+		</div>
+
+		<!-- Fallback: legacy plain-text rules, auto-numbered -->
+		<n:ol unless="${vmGeneralAppRule.htmlRules}" sclass="generalAppRules">
 
 			<n:li forEach="${vmGeneralAppRule.generalAppRules}">
 				<label value="${each.key}" />
