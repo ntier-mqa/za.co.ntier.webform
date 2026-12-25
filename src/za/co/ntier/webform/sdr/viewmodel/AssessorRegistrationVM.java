@@ -1431,7 +1431,7 @@ public class AssessorRegistrationVM extends StepAppVM{
 				linkPO.setZZQctoQualification_ID(0);
 			}
 
-			linkPO.saveEx(assessorPerson.get_TrxName());
+			linkPO.saveEx(rowDbEventArgs.trxName());
 			
 			return true;
 		});
@@ -1718,7 +1718,7 @@ public class AssessorRegistrationVM extends StepAppVM{
 				linkPO.setZZQctoSkillsProgramme_ID(0);
 			}
 			
-			linkPO.saveEx(assessorPerson.get_TrxName());
+			linkPO.saveEx(rowDbEventArgs.trxName());
 			
 			return true;
 		});
@@ -1939,36 +1939,44 @@ public class AssessorRegistrationVM extends StepAppVM{
 
 	@Override
 	public void doSave(String trxName) {
-		if(assessorPerson == null && isExtensionScope()) {
+		boolean createdAssessor = false;
+		if (assessorPerson == null && isExtensionScope()) {
 			assessorPerson = initAssessor();
-			// this case don't show general detail tab because hasn't table model for assessorPerson
-			// need to save it first to get id when save scope
+			// Save first so child scope rows have ZZAssessorPerson_ID; cleared below if this save fails.
 			assessorPerson.saveEx(trxName);
+			createdAssessor = true;
 		}
-		boolean isDraft = true;
-		if (assessorPerson != null) {
-			isDraft = assessorPerson.getZZ_DocStatus() == null || X_ZZAssessorPerson.ZZ_DOCSTATUS_Draft.equals(assessorPerson.getZZ_DocStatus());
+		try {
+			boolean isDraft = true;
+			if (assessorPerson != null) {
+				isDraft = assessorPerson.getZZ_DocStatus() == null || X_ZZAssessorPerson.ZZ_DOCSTATUS_Draft.equals(assessorPerson.getZZ_DocStatus());
+			}
+			
+			if (!isDraft) {
+				throw new AdempiereException(Msg.getMsg(Env.getCtx(), "ZZAssessorWrongStatus"));
+			}
+			
+			if (isExtensionScope() && isNew) {
+				assessorPerson.setParent_ID(assessorPersonParent.getZZAssessorPerson_ID());
+			}
+			
+			super.doSave(trxName);
+			
+			if (!isExtensionScope() && isNew && assessorPersonExpried != null) {
+				assessorPerson.setZZRegistrationType(X_ZZAssessorPerson.ZZREGISTRATIONTYPE_Re_Registration);
+			} else if (!isExtensionScope() && isNew && assessorPersonExpried == null) {
+				assessorPerson.setZZRegistrationType(X_ZZAssessorPerson.ZZREGISTRATIONTYPE_Registration);
+			}
+			
+			assessorPerson.setAD_User_ID(person.getAD_User_ID());
+			
+			assessorPerson.saveEx(trxName);
+		} catch (RuntimeException e) {
+			if (createdAssessor) {
+				assessorPerson = null;
+			}
+			throw e;
 		}
-		
-		if (!isDraft) {
-			throw new AdempiereException(Msg.getMsg(Env.getCtx(), "ZZAssessorWrongStatus"));
-		}
-		
-		if (isExtensionScope() && isNew) {
-			assessorPerson.setParent_ID(assessorPersonParent.getZZAssessorPerson_ID());
-		}
-		
-		super.doSave(trxName);
-		
-		if (!isExtensionScope() && isNew && assessorPersonExpried != null) {
-			assessorPerson.setZZRegistrationType(X_ZZAssessorPerson.ZZREGISTRATIONTYPE_Re_Registration);
-		}else if (!isExtensionScope() && isNew && assessorPersonExpried == null){
-			assessorPerson.setZZRegistrationType(X_ZZAssessorPerson.ZZREGISTRATIONTYPE_Registration);
-		}
-		
-		assessorPerson.setAD_User_ID(person.getAD_User_ID());
-		
-		assessorPerson.saveEx(trxName);
 	}
 	
 	@Override
