@@ -49,14 +49,15 @@
   }
 </style>
 
-<div sclass="sectionHeader">
+<div style="display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden;">
+<div sclass="sectionHeader" style="flex-shrink: 0;">
   <label sclass="sectionHeaderTitle" value="Learner Dashboard"/>
 </div>
 
-<div style="padding: 10px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-  <textbox value="@bind(vm.searchFirstName)" placeholder="First Name" width="150px" onOK="@command('cmdRefreshList')"/>
-  <textbox value="@bind(vm.searchSurname)" placeholder="Surname" width="150px" onOK="@command('cmdRefreshList')"/>
-  <textbox value="@bind(vm.searchIdNumber)" placeholder="ID/Passport No" width="180px" onOK="@command('cmdRefreshList')"/>
+<div style="flex-shrink: 0; padding: 10px; margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+  <textbox value="@bind(vm.searchFirstName)" placeholder="First Name" width="140px" onOK="@command('cmdRefreshList')"/>
+  <textbox value="@bind(vm.searchSurname)" placeholder="Surname" width="140px" onOK="@command('cmdRefreshList')"/>
+  <textbox value="@bind(vm.searchIdNumber)" placeholder="ID/Passport No" width="160px" onOK="@command('cmdRefreshList')"/>
   <button label="Search" onClick="@command('cmdRefreshList')" />
   <button label="Clear" onClick="@command('cmdClearSearch')" />
   <button label="@load(vm.printButtonLabel)"
@@ -67,8 +68,8 @@
           onClick="@command('cmdClearSelection')" />
 </div>
 
-<paging sclass="custom-paging" totalSize="@load(vm.totalSize)" pageSize="@load(vm.pageSize)" activePage="@bind(vm.activePage)" visible="@load(vm.totalSize gt vm.pageSize)" onPaging="@command('cmdPaging')" detailed="true" mold="os" />
-<grid vflex="1" model="@load(vm.learners)" sizedByContent="true" emptyMessage="No learners found">
+<paging sclass="custom-paging" style="flex-shrink: 0;" totalSize="@load(vm.totalSize)" pageSize="@load(vm.pageSize)" activePage="@bind(vm.activePage)" visible="@load(vm.totalSize gt vm.pageSize)" onPaging="@command('cmdPaging')" detailed="true" mold="os" />
+<grid vflex="1" style="min-height: 0; overflow-x: auto;" model="@load(vm.learners)" sizedByContent="true" emptyMessage="No learners found">
   <columns sizable="true">
   	<column visible="@load(vm.canPrintRegistrationLetter)" width="45px" align="center">
   		<checkbox checked="@load(vm.allPageSelected)"
@@ -111,5 +112,6 @@
     </template>
   </rows>
 </grid>
+</div>
 
 </idspace>
