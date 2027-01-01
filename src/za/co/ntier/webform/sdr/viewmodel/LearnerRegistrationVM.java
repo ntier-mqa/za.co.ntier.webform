@@ -3958,8 +3958,8 @@ public class LearnerRegistrationVM extends BaseAppVM {
 	{
 		if (prog == null)
 			return null;
-		BigDecimal duration = prog.getZZ_FixedDuration();
-		return (duration != null && duration.compareTo(BigDecimal.ZERO) > 0) ? duration : null;
+		int duration = prog.getZZ_FixedDuration();
+		return duration > 0 ? BigDecimal.valueOf(duration) : null;
 	}
 
 	private Timestamp computeCompletionDate(LocalDate startDate, BigDecimal fixedDurationMonths) {
